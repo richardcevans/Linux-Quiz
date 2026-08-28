@@ -411,6 +411,7 @@
         <button class="cat-btn"        data-cat="services"    onclick="setCat('services',this)">Services</button>
         <button class="cat-btn"        data-cat="security"    onclick="setCat('security',this)">Security</button>
         <button class="cat-btn"        data-cat="permissions" onclick="setCat('permissions',this)">Permissions</button>
+        <button class="cat-btn"        data-cat="redirection" onclick="setCat('redirection',this)">Redirection</button>
       </div>
 
       <div class="question-header">
@@ -1405,6 +1406,36 @@ const QUESTIONS = [
   // yum
   { cat:'packages', q:'Which package manager is used on older Red Hat, CentOS, and Fedora systems?', choices:['apt','yum','pacman','zypper'], correct:'yum' },
   { cat:'packages', q:'Which command installs a package using yum?', choices:['yum add','yum get','yum install','yum pkg'], correct:'yum install' },
+  // ── Redirection ──
+  { cat:'redirection', q:'Which Bash operator redirects standard output (stdout) to a file and overwrites the file if it already exists?',
+    choices:['<code>&gt;</code>','<code>&gt;&gt;</code>','<code>2&gt;</code>','<code>2&gt;&amp;1</code>'], correct:'<code>&gt;</code>' },
+
+  { cat:'redirection', q:'What does the command <code>ls /etc &gt; files.txt</code> do?',
+    choices:['Appends the output of <code>ls /etc</code> to files.txt','Writes the output of <code>ls /etc</code> to files.txt, overwriting existing contents','Writes only errors to files.txt','Displays the contents of files.txt'], correct:'Writes the output of <code>ls /etc</code> to files.txt, overwriting existing contents' },
+
+  { cat:'redirection', q:'Which Bash operator redirects standard output (stdout) to a file and appends to the file?',
+    choices:['<code>&gt;</code>','<code>&gt;&gt;</code>','<code>2&gt;&gt;</code>','<code>2&gt;&amp;1</code>'], correct:'<code>&gt;&gt;</code>' },
+
+  { cat:'redirection', q:'What happens when you run <code>echo "Done" &gt;&gt; log.txt</code>?',
+    choices:['The word Done replaces everything in log.txt','The word Done is added to the end of log.txt','Only error messages are added to log.txt','The command reads input from log.txt'], correct:'The word Done is added to the end of log.txt' },
+
+  { cat:'redirection', q:'Which Bash operator redirects standard error (stderr) to a file and overwrites the file?',
+    choices:['<code>&gt;</code>','<code>&gt;&gt;</code>','<code>2&gt;</code>','<code>2&gt;&gt;</code>'], correct:'<code>2&gt;</code>' },
+
+  { cat:'redirection', q:'What does the command <code>ls /doesnotexist 2&gt; errors.txt</code> do?',
+    choices:['Writes the error message to errors.txt, overwriting existing contents','Appends the error message to errors.txt','Writes normal output to errors.txt','Sends both normal output and errors to errors.txt'], correct:'Writes the error message to errors.txt, overwriting existing contents' },
+
+  { cat:'redirection', q:'Which Bash operator redirects standard error (stderr) to a file and appends to the file?',
+    choices:['<code>2&gt;</code>','<code>2&gt;&gt;</code>','<code>&gt;&gt;</code>','<code>2&gt;&amp;1</code>'], correct:'<code>2&gt;&gt;</code>' },
+
+  { cat:'redirection', q:'What does the command <code>grep "root" missing.txt 2&gt;&gt; errors.log</code> do if missing.txt does not exist?',
+    choices:['Overwrites errors.log with the error message','Appends the error message to errors.log','Appends normal output to errors.log','Displays no error and does not change errors.log'], correct:'Appends the error message to errors.log' },
+
+  { cat:'redirection', q:'What does <code>2&gt;&amp;1</code> mean in Bash?',
+    choices:['Send stdout to stderr','Send stderr wherever stdout is currently going','Append stderr to a file named 1','Overwrite both stdout and stderr'], correct:'Send stderr wherever stdout is currently going' },
+
+  { cat:'redirection', q:'What does <code>./backup.sh &gt;&gt; backup.log 2&gt;&amp;1</code> do?',
+    choices:['Overwrites backup.log with stdout only','Appends stderr to backup.log but displays stdout on the terminal','Appends both stdout and stderr to backup.log','Sends stdout and stderr to separate files'], correct:'Appends both stdout and stderr to backup.log' },
 ];
 
 const CAT_LABELS = {
@@ -1415,6 +1446,7 @@ const CAT_LABELS = {
   services: 'Processes & Services',
   security:    'Security & Hardening',
   permissions: 'File Permissions',
+  redirection: 'I/O Redirection',
 };
 
 const SET_SIZE = 10;
