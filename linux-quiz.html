@@ -249,6 +249,18 @@
   .choice-btn.selected .letter {
     background: var(--accent); border-color: var(--accent); color: white;
   }
+  .choice-btn.correct {
+    background: var(--ok-bg); border-color: var(--ok-bdr); color: var(--ok-txt);
+  }
+  .choice-btn.correct .letter {
+    background: var(--ok-bdr); border-color: var(--ok-bdr); color: var(--ok-txt);
+  }
+  .choice-btn.wrong {
+    background: var(--err-bg); border-color: var(--err-bdr); color: var(--err-txt);
+  }
+  .choice-btn.wrong .letter {
+    background: var(--err-bdr); border-color: var(--err-bdr); color: var(--err-txt);
+  }
   .choice-btn:disabled { cursor: default; }
 
   /* ── End-of-set overlay ── */
@@ -1408,25 +1420,25 @@ const QUESTIONS = [
   { cat:'packages', q:'Which command installs a package using yum?', choices:['yum add','yum get','yum install','yum pkg'], correct:'yum install' },
   // ── Redirection ──
   { cat:'redirection', q:'Which Bash operator redirects standard output (stdout) to a file and overwrites the file if it already exists?',
-    choices:['<code>&gt;</code>','<code>&gt;&gt;</code>','<code>2&gt;</code>','<code>2&gt;&amp;1</code>'], correct:'<code>&gt;</code>' },
+    choices:['>','>>','2>','2>&1'], correct:'>' },
 
   { cat:'redirection', q:'What does the command <code>ls /etc &gt; files.txt</code> do?',
-    choices:['Appends the output of <code>ls /etc</code> to files.txt','Writes the output of <code>ls /etc</code> to files.txt, overwriting existing contents','Writes only errors to files.txt','Displays the contents of files.txt'], correct:'Writes the output of <code>ls /etc</code> to files.txt, overwriting existing contents' },
+    choices:['Appends the output of ls /etc to files.txt','Writes the output of ls /etc to files.txt, overwriting existing contents','Writes only errors to files.txt','Displays the contents of files.txt'], correct:'Writes the output of ls /etc to files.txt, overwriting existing contents' },
 
   { cat:'redirection', q:'Which Bash operator redirects standard output (stdout) to a file and appends to the file?',
-    choices:['<code>&gt;</code>','<code>&gt;&gt;</code>','<code>2&gt;&gt;</code>','<code>2&gt;&amp;1</code>'], correct:'<code>&gt;&gt;</code>' },
+    choices:['>','>>','2>>','2>&1'], correct:'>>' },
 
   { cat:'redirection', q:'What happens when you run <code>echo "Done" &gt;&gt; log.txt</code>?',
     choices:['The word Done replaces everything in log.txt','The word Done is added to the end of log.txt','Only error messages are added to log.txt','The command reads input from log.txt'], correct:'The word Done is added to the end of log.txt' },
 
   { cat:'redirection', q:'Which Bash operator redirects standard error (stderr) to a file and overwrites the file?',
-    choices:['<code>&gt;</code>','<code>&gt;&gt;</code>','<code>2&gt;</code>','<code>2&gt;&gt;</code>'], correct:'<code>2&gt;</code>' },
+    choices:['>','>>','2>','2>>'], correct:'2>' },
 
   { cat:'redirection', q:'What does the command <code>ls /doesnotexist 2&gt; errors.txt</code> do?',
     choices:['Writes the error message to errors.txt, overwriting existing contents','Appends the error message to errors.txt','Writes normal output to errors.txt','Sends both normal output and errors to errors.txt'], correct:'Writes the error message to errors.txt, overwriting existing contents' },
 
   { cat:'redirection', q:'Which Bash operator redirects standard error (stderr) to a file and appends to the file?',
-    choices:['<code>2&gt;</code>','<code>2&gt;&gt;</code>','<code>&gt;&gt;</code>','<code>2&gt;&amp;1</code>'], correct:'<code>2&gt;&gt;</code>' },
+    choices:['2>','2>>','>>','2>&1'], correct:'2>>' },
 
   { cat:'redirection', q:'What does the command <code>grep "root" missing.txt 2&gt;&gt; errors.log</code> do if missing.txt does not exist?',
     choices:['Overwrites errors.log with the error message','Appends the error message to errors.log','Appends normal output to errors.log','Displays no error and does not change errors.log'], correct:'Appends the error message to errors.log' },
@@ -1543,7 +1555,10 @@ function goToQuestion(i) {
   choicesEl.innerHTML = '';
   entry.choices.forEach((text, idx) => {
     const btn = document.createElement('button');
-    btn.className = 'choice-btn' + (text === entry.user ? ' selected' : '');
+    let cls = 'choice-btn';
+    if (text === entry.correct)      cls += ' correct';
+    else if (text === entry.user)    cls += ' wrong';
+    btn.className = cls;
     btn.innerHTML = '<span class="letter">' + LETTERS[idx] + '</span><span>' + text + '</span>';
     btn.addEventListener('click', () => handleReAnswer(idx, entry));
     choicesEl.appendChild(btn);
@@ -1632,11 +1647,17 @@ function handleAnswer(idx, btn) {
   if (answered) return;
   answered = true;
 
-  document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
-  btn.classList.add('selected');
+  const allBtns = document.querySelectorAll('.choice-btn');
+  allBtns.forEach(b => b.disabled = true);
 
   const userAnswer = currentShuffled[idx];
   const isCorrect  = userAnswer === currentQ.correct;
+
+  // Mark the chosen answer, and always reveal the correct one
+  allBtns.forEach((b, i) => {
+    if (currentShuffled[i] === currentQ.correct) b.classList.add('correct');
+    else if (i === idx)                          b.classList.add('wrong');
+  });
 
   if (isCorrect) wrongPool.delete(currentQ.q);
   else           wrongPool.set(currentQ.q, currentQ);
@@ -1653,10 +1674,13 @@ function handleAnswer(idx, btn) {
 
   setQuestion++;
 
+  // Give a beat longer on a wrong answer so there's time to read the correct one
+  const pause = isCorrect ? 700 : 1600;
+
   if (setQuestion >= SET_SIZE) {
-    setTimeout(endOfSet, 600);
+    setTimeout(endOfSet, pause);
   } else {
-    setTimeout(nextQuestion, 500);
+    setTimeout(nextQuestion, pause);
   }
 }
 
