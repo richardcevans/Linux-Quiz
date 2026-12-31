@@ -5,7 +5,7 @@ Browser-based learning tools for ITSC 1301 and ITSC 2325 students. Three files, 
 | File | What it is |
 |---|---|
 | `linux-quiz.html` | Multiple-choice quiz — 248 questions across 7 categories |
-| `linux-plus.html` | CompTIA Linux+ (XK0-006) practice: 150 questions with explanations, made for phones |
+| `linux-plus.html` | CompTIA Linux+ (XK0-006) practice: 170 questions with explanations and three terminal labs |
 | `terminal-invaders.html` | Arcade game — type Linux commands to destroy invaders |
 
 ## Getting started
@@ -57,7 +57,9 @@ Answer 10 questions per set, then review your results and start the next set. Us
 - **Timed practice exam:** 30 or 90 questions, one minute each, in the same domain mix as the real exam
 - **Notes for Solaris admins:** appear where a Linux command differs from what Solaris taught you
 
-It is multiple choice only, so practice the hands-on exam tasks on a real system. Progress is saved in your browser.
+Choose **20 scenario questions** to practice interpreting command output and deciding what to do next. These questions also appear in the regular question bank. Your browser saves quiz progress.
+
+For the three **Terminal labs**, use a fresh scratch directory in a Linux VM for each task. Expand the solution to check your work on directory permissions, log analysis and backup recovery. The labs are self-graded and do not affect your quiz score.
 
 To add a question, copy an entry in the `Q` list. Give it a new `id` and put the right answer first in `c`; the page shuffles the choices.
 
