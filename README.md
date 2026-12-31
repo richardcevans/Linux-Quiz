@@ -55,7 +55,7 @@ Answer 10 questions per set, then review your results and start the next set. Us
 - **Practice 10 questions:** picks missed questions and weak topics more often, and explains every answer
 - **Exam-style scenarios:** longer questions, some with command output to read or two answers to choose
 - **Practice one domain or objective:** every question names its exam objective, and you can see how many you know in each
-- **Hands-on labs:** tasks for a throwaway virtual machine, with check commands and a solution
+- **Hands-on labs:** tasks for a throwaway virtual machine, with check commands and a solution. Labs marked "Untested" haven't been run on a real system yet
 - **Timed practice exam:** 30 or 90 questions, one minute each, in the same domain mix as the real exam
 - **Notes for Solaris admins:** appear where a Linux command differs from what Solaris taught you
 
