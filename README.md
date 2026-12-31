@@ -5,7 +5,7 @@ Browser-based learning tools for ITSC 1301 and ITSC 2325 students. Three files, 
 | File | What it is |
 |---|---|
 | `linux-quiz.html` | Multiple-choice quiz — 248 questions across 7 categories |
-| `linux-plus.html` | CompTIA Linux+ (XK0-006) practice: 150 questions with explanations, made for phones |
+| `linux-plus.html` | CompTIA Linux+ (XK0-006) practice: 333 questions with explanations and 12 hands-on labs, made for phones |
 | `terminal-invaders.html` | Arcade game — type Linux commands to destroy invaders |
 
 ## Getting started
@@ -53,13 +53,51 @@ Answer 10 questions per set, then review your results and start the next set. Us
 `linux-plus.html` covers the five domains of CompTIA Linux+ XK0-006. The questions are original, not real exam questions, and this project isn't affiliated with CompTIA.
 
 - **Practice 10 questions:** picks missed questions and weak topics more often, and explains every answer
-- **Practice one domain:** shows how many questions you know in each domain
+- **Exam-style scenarios:** longer questions, some with command output to read or two answers to choose
+- **Practice one domain or objective:** every question names its exam objective, and you can see how many you know in each
+- **Hands-on labs:** tasks for a throwaway virtual machine, with check commands and a solution. Labs marked "Untested" haven't been run on a real system yet
 - **Timed practice exam:** 30 or 90 questions, one minute each, in the same domain mix as the real exam
 - **Notes for Solaris admins:** appear where a Linux command differs from what Solaris taught you
 
-It is multiple choice only, so practice the hands-on exam tasks on a real system. Progress is saved in your browser.
+Progress is saved in your browser.
 
-To add a question, copy an entry in the `Q` list. Give it a new `id` and put the right answer first in `c`; the page shuffles the choices.
+### Questions per objective
+
+Numbers follow CompTIA's published XK0-006 outline. Topic names are shortened.
+
+| Objective | Topic | Questions |
+|---|---|---|
+| 1.1 | Linux basics and boot | 9 |
+| 1.2 | Devices and kernel modules | 11 |
+| 1.3 | Storage | 12 |
+| 1.4 | Network configuration | 11 |
+| 1.5 | Shell operations | 14 |
+| 1.6 | Backup and restore | 10 |
+| 1.7 | Virtualization | 11 |
+| 2.1 | Files and directories | 10 |
+| 2.2 | Local accounts | 11 |
+| 2.3 | Processes and jobs | 12 |
+| 2.4 | Software | 13 |
+| 2.5 | systemd | 12 |
+| 2.6 | Containers | 12 |
+| 3.1 | Authentication and logging | 10 |
+| 3.2 | Firewalls | 10 |
+| 3.3 | OS hardening | 18 |
+| 3.4 | Account hardening | 9 |
+| 3.5 | Cryptography | 10 |
+| 3.6 | Compliance and audit | 10 |
+| 4.1 | Automation tools | 14 |
+| 4.2 | Shell scripts | 14 |
+| 4.3 | Python basics | 8 |
+| 4.4 | Git | 10 |
+| 4.5 | Responsible AI use | 5 |
+| 5.1 | Monitoring | 9 |
+| 5.2 | Hardware, storage and OS problems | 16 |
+| 5.3 | Network problems | 14 |
+| 5.4 | Security problems | 12 |
+| 5.5 | Performance problems | 16 |
+
+To add a question, copy an entry in the `Q` list. Give it a new `id` and put the right answer first in `c`; the page shuffles the choices. For "choose two", set `n:2` and put both right answers first.
 
 ---
 
