@@ -1,17 +1,18 @@
 # Linux Quiz
 
-Browser-based learning tools for ITSC 1301 and ITSC 2325 students. Two files, no installation required.
+Browser-based learning tools for ITSC 1301 and ITSC 2325 students. Three files, no installation required.
 
 | File | What it is |
 |---|---|
 | `linux-quiz.html` | Multiple-choice quiz — 248 questions across 7 categories |
+| `linux-plus.html` | CompTIA Linux+ (XK0-006) practice: 150 questions with explanations, made for phones |
 | `terminal-invaders.html` | Arcade game — type Linux commands to destroy invaders |
 
 ## Getting started
 
 1. Click the green **Code** button on this page, then click **Download ZIP**
 2. Unzip the downloaded file
-3. Open either HTML file in any web browser (Chrome, Firefox, Edge)
+3. Open any of the HTML files in any web browser (Chrome, Firefox, Edge)
 
 That's it — no installation required.
 
@@ -43,6 +44,22 @@ Answer 10 questions per set, then review your results and start the next set. Us
 - End-of-set review showing correct answers for missed questions
 - Set history table tracking score and accuracy across rounds
 - Light, Navy, and Dark themes
+- Phone layout on narrow screens
+
+---
+
+## Linux+ practice
+
+`linux-plus.html` covers the five domains of CompTIA Linux+ XK0-006. The questions are original, not real exam questions, and this project isn't affiliated with CompTIA.
+
+- **Practice 10 questions:** picks missed questions and weak topics more often, and explains every answer
+- **Practice one domain:** shows how many questions you know in each domain
+- **Timed practice exam:** 30 or 90 questions, one minute each, in the same domain mix as the real exam
+- **Notes for Solaris admins:** appear where a Linux command differs from what Solaris taught you
+
+It is multiple choice only, so practice the hands-on exam tasks on a real system. Progress is saved in your browser.
+
+To add a question, copy an entry in the `Q` list. Give it a new `id` and put the right answer first in `c`; the page shuffles the choices.
 
 ---
 
