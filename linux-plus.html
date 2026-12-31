@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linux+ practice quiz</title>
+<meta name="claude:search" content="A practice quiz for the CompTIA Linux+ XK0-006 exam, made for phones. Pick a 10-question set, one exam domain, missed questions or a timed practice exam, and read why each answer is right. It repeats weak spots more often and shows progress as bars by domain. Purple and white cards with light, navy and dark themes. Also called a flashcard drill, exam prep or mock test.">
+<style>
+  /* Same palette as linux-quiz.html */
+  :root {
+    color-scheme: light;
+    --bg:#f4f2f8; --card:#ffffff; --line:#ded6f7; --surface:#f1f5f9;
+    --ink:#0f172a; --ink2:#334155; --dim:#56657b;
+    --accent:#5b21b6; --on-accent:#ffffff; --tint:#ede9fe; --code:#1e293b;
+    --ok-bg:#f0fdf4; --ok-bdr:#86d9a4; --ok:#166534;
+    --err-bg:#fef2f2; --err-bdr:#f5a9a9; --err:#991b1b;
+  }
+  :root[data-look="navy"] {
+    color-scheme: dark;
+    --bg:#060d1a; --card:#0d1829; --line:#1e3352; --surface:#0a1929;
+    --ink:#f1f5f9; --ink2:#cbd5e1; --dim:#8aa5c0;
+    --accent:#38bdf8; --on-accent:#04121f; --tint:#0c2c42; --code:#7dd3fc;
+    --ok-bg:#0a2218; --ok-bdr:#1f7a44; --ok:#4ade80;
+    --err-bg:#2d0f0f; --err-bdr:#a13a3a; --err:#fca5a5;
+  }
+  :root[data-look="dark"] {
+    color-scheme: dark;
+    --bg:#1e1f2e; --card:#282a36; --line:#44475a; --surface:#21222c;
+    --ink:#f8f8f2; --ink2:#d5dcf2; --dim:#a3add0;
+    --accent:#bd93f9; --on-accent:#1b1329; --tint:#3d3659; --code:#8be9fd;
+    --ok-bg:#0d2014; --ok-bdr:#2f9e55; --ok:#50fa7b;
+    --err-bg:#2d1010; --err-bdr:#b34747; --err:#ff8a8a;
+  }
+  * { box-sizing:border-box; margin:0; min-width:0; }
+  body { font:16px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:var(--bg); color:var(--ink); -webkit-text-size-adjust:100%; }
+  main { max-width:640px; margin:0 auto; padding:16px 16px 32px; }
+  h1 { font-size:1.75rem; line-height:1.1; letter-spacing:-.03em; }
+  h2 { font-size:1.1rem; line-height:1.3; margin:28px 0 10px; }
+  p { color:var(--ink2); }
+  .dim { color:var(--dim); font-size:.875rem; }
+  button { font:inherit; color:inherit; cursor:pointer; min-height:48px; touch-action:manipulation; }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  code { font-family:Menlo,Consolas,'Roboto Mono',monospace; font-size:.9em; background:var(--surface); color:var(--code); border-radius:4px; padding:1px 4px; overflow-wrap:anywhere; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+  .btn { background:var(--card); border:1.5px solid var(--line); border-radius:14px; padding:10px 16px; font-weight:700; }
+  .main { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+  .wide { width:100%; }
+  .btn:disabled { opacity:.5; cursor:default; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; }
+  .row > .btn { flex:1 1 130px; }
+  .hero { margin:18px 0 10px; display:grid; gap:10px; }
+  .hero .main { font-size:1.1rem; min-height:60px; }
+
+  .dom { display:block; width:100%; text-align:left; background:var(--card); border:1.5px solid var(--line); border-radius:14px; padding:11px 14px; margin-bottom:8px; }
+  .dom span { display:flex; justify-content:space-between; gap:12px; font-weight:700; }
+  .dom small { font-size:.875rem; font-weight:400; color:var(--dim); }
+  .bar { display:block; height:8px; border-radius:9px; background:var(--tint); margin:8px 0 5px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--accent); border-radius:9px; }
+
+  .top { display:flex; align-items:center; gap:10px; }
+  .top .bar { flex:1; margin:0; }
+  .top b { font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .quiet { background:none; border:0; padding:0 8px; font-weight:700; color:var(--accent); }
+  .q { font-size:1.15rem; line-height:1.45; font-weight:700; color:var(--ink); margin:6px 0 16px; }
+  .c { display:flex; gap:12px; align-items:center; width:100%; text-align:left; background:var(--card); border:1.5px solid var(--line); border-radius:14px; padding:12px 14px; margin-bottom:10px; min-height:56px; color:var(--ink); }
+  .c b { flex:none; width:28px; height:28px; border-radius:50%; background:var(--tint); display:grid; place-items:center; font-size:.875rem; }
+  .c.on { border-color:var(--accent); background:var(--tint); }
+  .c.on b { background:var(--accent); color:var(--on-accent); }
+  .c.ok { border-color:var(--ok-bdr); background:var(--ok-bg); }
+  .c.ok b { background:var(--ok); color:var(--ok-bg); }
+  .c.no { border-color:var(--err-bdr); background:var(--err-bg); }
+  .c.no b { background:var(--err); color:var(--err-bg); }
+  .c:disabled { cursor:default; }
+  .why { background:var(--card); border:1.5px solid var(--line); border-radius:14px; padding:14px; margin-top:6px; scroll-margin-bottom:96px; }
+  .why p + p { margin-top:10px; }
+  .good { color:var(--ok); font-weight:700; } .bad { color:var(--err); font-weight:700; }
+  .foot { position:sticky; bottom:0; display:flex; gap:10px; background:var(--bg); padding:12px 0 max(12px,env(safe-area-inset-bottom)); }
+  .foot .btn { flex:1; }
+  .big { font-size:3.25rem; line-height:1; font-weight:800; letter-spacing:-.04em; margin:20px 0 8px; }
+  details { background:var(--card); border:1.5px solid var(--line); border-radius:14px; padding:4px 14px; margin-bottom:8px; }
+  summary { cursor:pointer; padding:10px 0; font-weight:600; min-height:44px; }
+  details > div { padding-bottom:12px; } details p { margin-top:8px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(48px,1fr)); gap:6px; }
+  .grid button { background:var(--card); border:1.5px solid var(--line); border-radius:10px; font-weight:700; }
+  .grid .done { background:var(--tint); } .grid .flag { border-color:var(--err); color:var(--err); }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+{
+// ── Question bank ─────────────────────────────────────────────────────────────
+// Original questions for CompTIA Linux+ XK0-006.
+//   id  unique and permanent: saved progress is stored against it
+//   o   exam objective, q  question, x  explanation, s  optional note for Solaris admins
+//   c   four choices, with the RIGHT ANSWER FIRST (the page shuffles them)
+// Text inside `backticks` is shown as code. Everything else is plain text, not HTML.
+const Q = [
+  // ── 1.0 System Management ──
+  { id:'101', o:'1.1', q:"A server boots its kernel, then stops because it can't find the root filesystem. Root is on LVM. What normally supplies the drivers and tools needed to reach root at that stage?",
+    c:["The initramfs image","The GRUB menu file","The `/etc/fstab` file","The systemd default target"],
+    x:"The initramfs is a small temporary root filesystem loaded next to the kernel. It carries the storage and LVM pieces needed to mount the real root. `/etc/fstab` lives on that real root, so it can't help yet." },
+  { id:'102', o:'1.1', q:"Which directory exposes live kernel and process information without storing it on disk?",
+    c:["`/proc`","`/var`","`/boot`","`/usr`"],
+    x:"`/proc` is a virtual filesystem the kernel generates in memory. `/var` holds real, changing files such as logs and spools.",
+    s:"Linux `/proc` also holds readable text files like `/proc/meminfo` and `/proc/cpuinfo`, not only per-process data." },
+  { id:'103', o:'1.1', q:"A vendor ships a package only for 64-bit Arm servers. Which architecture name should `uname -m` report on a matching host?",
+    c:["`aarch64`","`x86_64`","`riscv64`","`i686`"],
+    x:"`aarch64` is 64-bit Arm. `x86_64` (also called AMD64) covers Intel and AMD 64-bit chips." },
+  { id:'104', o:'1.1', q:"A company modifies a copyleft-licensed (GPL) program and gives the binary to customers. What must it also do?",
+    c:["Offer them the modified source under the same license", "Pay the original author a royalty on each copy", "Keep the changes private and tell no one about them", "Relicense the whole program as proprietary first"],
+    x:"Copyleft lets you change and distribute the software, but recipients must get the same rights, including access to the source. Permissive licenses such as MIT don't have that requirement." },
+  { id:'105', o:'1.1', q:"You want bare-metal servers to load an installer over the network with no USB stick or disc. Which boot method do you set up?",
+    c:["PXE","GRUB rescue mode","Secure Boot","A Kickstart file on its own"],
+    x:"PXE lets the network card get an address by DHCP and pull a boot loader from the network. Kickstart automates the answers after the installer has started; it doesn't boot the machine." },
+
+  { id:'111', o:'1.2', q:"Which command loads the `bonding` kernel module along with any modules it depends on?",
+    c:["`modprobe bonding`","`insmod bonding`","`depmod bonding`","`modinfo bonding`"],
+    x:"`modprobe` resolves dependencies by module name. `insmod` needs a full file path and does no dependency handling. `depmod` only rebuilds the dependency map." },
+  { id:'112', o:'1.2', q:"You need the parameters and description of the `e1000e` driver, whether or not it is loaded. What do you run?",
+    c:["`modinfo e1000e`","`lsmod e1000e`","`lspci e1000e`","`rmmod -v e1000e`"],
+    x:"`modinfo` reads details from the module file. `lsmod` lists what is loaded and takes no module argument.",
+    s:"On Solaris, `modinfo` lists loaded modules. On Linux that job belongs to `lsmod`." },
+  { id:'113', o:'1.2', q:"You need a server's serial number and BIOS version without opening the case. Which tool reads them?",
+    c:["`dmidecode`","`lsusb`","`lsmem`","`dmesg -c`"],
+    x:"`dmidecode` reads the DMI/SMBIOS tables, which hold the serial number, BIOS version and memory slot details. `dmesg -c` prints the kernel buffer and then clears it, which is not something to do casually.",
+    s:"This is the closest match to what you'd look for in `prtdiag -v` or `smbios`." },
+  { id:'114', o:'1.2', q:"After adding a storage driver on a RHEL system, you must rebuild the initramfs for the running kernel. Which command does it?",
+    c:["`dracut -f`","`grub2-mkconfig`","`depmod -a`","`update-initramfs -u`"],
+    x:"RHEL uses `dracut`, and `-f` overwrites the existing image. `update-initramfs` does the same job on Debian and Ubuntu. `grub2-mkconfig` only rewrites the boot menu." },
+  { id:'115', o:'1.2', q:"A server's OS is hung, but its management controller is reachable. Which tool can power-cycle it remotely?",
+    c:["`ipmitool`","`lshw`","`sensors`","`nvtop`"],
+    x:"`ipmitool` talks to the baseboard management controller, which works independently of the OS. `sensors` only reads temperatures, fans and voltages from a running system." },
+
+  { id:'121', o:'1.3', q:"You grew an LVM logical volume that holds an XFS filesystem mounted at `/data`. `df` still shows the old size. What finishes the job?",
+    c:["`xfs_growfs /data`","`resize2fs /data`","`xfs_repair /data`","`partprobe /data`"],
+    x:"Growing the volume doesn't grow the filesystem inside it. XFS uses `xfs_growfs` on the mount point; `resize2fs` is for ext2, ext3 and ext4. `lvextend -r` does both steps at once." },
+  { id:'122', o:'1.3', q:"What is the correct order for building LVM storage on a new disk?",
+    c:["`pvcreate`, `vgcreate`, `lvcreate`","`vgcreate`, `pvcreate`, `lvcreate`","`lvcreate`, `vgcreate`, `pvcreate`","`pvcreate`, `lvcreate`, `vgcreate`"],
+    x:"Physical volumes form a volume group, and logical volumes are carved out of the group.",
+    s:"There is no `zpool`-style single step here. A filesystem still has to be made with `mkfs` and mounted afterwards." },
+  { id:'123', o:'1.3', q:"A USB disk is listed in `/etc/fstab`. When it's unplugged, the server drops to emergency mode at boot. Which mount option prevents that?",
+    c:["`nofail`","`noexec`","`noatime`","`remount`"],
+    x:"`nofail` tells the system to carry on if the device is missing. `noatime` stops access-time updates and `noexec` blocks running programs from the mount.",
+    s:"The file is `/etc/fstab`, not `/etc/vfstab`, and its columns are in a different order." },
+  { id:'124', o:'1.3', q:"Which command shows the UUID and filesystem type to use in `/etc/fstab`?",
+    c:["`blkid`","`df -i`","`fio`","`growpart`"],
+    x:"`blkid` prints each block device's UUID and type. `lsblk -f` shows the same details as a tree. UUIDs are safer than names like `/dev/sdb1`, which can change between boots." },
+  { id:'125', o:'1.3', q:"You suspect a Linux software RAID 1 array has lost a disk. Where do you look first for its current state?",
+    c:["`/proc/mdstat`","`/etc/mtab`","`/proc/mounts`","`/etc/mdadm/uuid`"],
+    x:"`/proc/mdstat` shows each md array and its members. A healthy two-disk mirror shows `[UU]`, while `[U_]` means one is missing. `mdadm --detail /dev/md0` gives more." },
+
+  { id:'131', o:'1.4', q:"You're changing network settings on a remote Ubuntu server and worry about locking yourself out. Which command rolls back automatically if you don't confirm?",
+    c:["`netplan try`","`netplan apply`","`netplan generate`","`netplan status`"],
+    x:"`netplan try` applies the config and reverts after a timeout unless you confirm. `netplan apply` makes the change with no safety net." },
+  { id:'132', o:'1.4', q:"Which file decides whether the system checks `/etc/hosts` before asking DNS?",
+    c:["`/etc/nsswitch.conf`","`/etc/resolv.conf`","`/etc/hostname`","`/etc/services`"],
+    x:"The `hosts:` line in `/etc/nsswitch.conf` sets the lookup order. `/etc/resolv.conf` only says which DNS servers to use once DNS is consulted.",
+    s:"Same file and same idea as Solaris, but here you edit it directly instead of through an SMF service." },
+  { id:'133', o:'1.4', q:"Which command lists listening TCP ports with numeric addresses and the owning process?",
+    c:["`ss -tlnp`","`ss -uanr`","`ip link show`","`arp -n`"],
+    x:"`-t` is TCP, `-l` listening, `-n` numeric and `-p` process. Run it as root to see every process. `-u` would show UDP instead." },
+  { id:'134', o:'1.4', q:"Which command makes a permanent change to the DNS server on the NetworkManager connection named `eth0`?",
+    c:["`nmcli con mod eth0 ipv4.dns 10.0.0.53`","`nmcli dev show eth0 dns 10.0.0.53`","`ip addr add 10.0.0.53 dev eth0`","`dig @10.0.0.53 eth0`"],
+    x:"`nmcli con mod` edits the saved profile. Bring it up again with `nmcli con up eth0` to use it. `ip addr add` changes an interface address and is lost at reboot." },
+  { id:'135', o:'1.4', q:"You want to ask the DNS server at 10.0.0.53 directly for the mail servers of `example.com`. Which command is right?",
+    c:["`dig @10.0.0.53 example.com MX`","`dig example.com -p 10.0.0.53 A`","`nslookup -type=A 10.0.0.53`","`host -t NS 10.0.0.53`"],
+    x:"In `dig`, `@server` picks the resolver and the record type goes at the end. Mail servers are MX records." },
+
+  { id:'141', o:'1.5', q:"Which command sends both normal output and errors from `build.sh` to `build.log`?",
+    c:["`./build.sh > build.log 2>&1`","`./build.sh 2>&1 > build.log`","`./build.sh 2> build.log`","`./build.sh < build.log 2>&1`"],
+    x:"Redirections are handled left to right. In `2>&1 > build.log`, errors are pointed at the terminal before output moves to the file, so they still appear on screen." },
+  { id:'142', o:'1.5', q:"Which pipeline shows each distinct line of `ips.txt` with how often it appears, most frequent first?",
+    c:["`sort ips.txt | uniq -c | sort -rn`","`uniq -c ips.txt | sort -r`","`sort -u ips.txt | wc -l`","`cut -c1 ips.txt | uniq -c`"],
+    x:"`uniq` only collapses neighbouring duplicates, so the file must be sorted first. The last `sort -rn` puts the biggest counts on top." },
+  { id:'143', o:'1.5', q:"What does `sed -i 's/8080/9090/g' app.conf` do?",
+    c:["Replaces every 8080 with 9090 in the file itself","Prints the changed text but leaves the file alone","Replaces only the first 8080 in the file","Deletes lines that contain 8080"],
+    x:"`-i` edits in place and `g` covers every match on each line. Without `-i`, `sed` prints the result and leaves the file unchanged.",
+    s:"Don't count on `-i` in older Solaris `/usr/bin/sed`. It's a GNU `sed` feature." },
+  { id:'144', o:'1.5', q:"You want `/opt/tools/bin` searched for commands in your future login shells, without losing the current search path. What goes in your profile?",
+    c:["`export PATH=\"$PATH:/opt/tools/bin\"`","`export PATH=\"/opt/tools/bin\"`","`alias PATH=\"/opt/tools/bin\"`","`export HOME=\"$PATH:/opt/tools/bin\"`"],
+    x:"Including `$PATH` keeps the existing directories. Setting PATH to the new directory alone would break ordinary commands such as `ls`." },
+  { id:'145', o:'1.5', q:"Which command prints the first and third fields of the colon-separated file `/etc/passwd`?",
+    c:["`awk -F: '{print $1, $3}' /etc/passwd`","`awk '{print $1:$3}' /etc/passwd`","`cut -f1,3 /etc/passwd`","`tr ':' '1,3' < /etc/passwd`"],
+    x:"`-F:` sets the field separator. `cut` could do it too, but it needs `-d:` because it splits on tabs by default." },
+
+  { id:'151', o:'1.6', q:"Which command lists what is inside `backup.tar.gz` without extracting it?",
+    c:["`tar -tzf backup.tar.gz`","`tar -xzf backup.tar.gz`","`tar -czf backup.tar.gz`","`tar -rf backup.tar.gz`"],
+    x:"`t` lists, `x` extracts and `c` creates. Mixing up `t` and `c` is costly, because `c` overwrites the archive." },
+  { id:'152', o:'1.6', q:"You run `rsync -a --delete /srv/data/ backup:/srv/data/`. What does `--delete` do?",
+    c:["Removes destination files that no longer exist in the source", "Removes source files once they have been copied across", "Empties the destination completely before copying anything", "Skips any files that are deleted while the copy is running"],
+    x:"`--delete` makes the destination mirror the source. Try it first with `--dry-run`, because a wrong path can wipe good data. `--remove-source-files` is the option that removes source files." },
+  { id:'153', o:'1.6', q:"What is the difference between `rsync -a /src/ /dst` and `rsync -a /src /dst`?",
+    c:["The first copies what is in `src`; the second creates `/dst/src`", "The first copies subdirectories too; the second doesn't", "The first deletes extra files in `/dst`; the second keeps them", "There is no difference; `rsync` ignores trailing slashes"],
+    x:"A trailing slash on the source means \"the contents of this directory\". Without it, the directory itself is copied." },
+  { id:'154', o:'1.6', q:"A disk is failing with read errors. Which tool is designed to recover as much as possible and retry the bad areas later?",
+    c:["`ddrescue`","`cpio`","`gzip`","`dd`"],
+    x:"`ddrescue` copies the readable areas first and keeps a map file so it can return to bad sectors. Plain `dd` stops at the first read error by default." },
+  { id:'155', o:'1.6', q:"How do you search for `timeout` in `app.log.2.gz` without unpacking it to disk?",
+    c:["`zgrep timeout app.log.2.gz`","`grep timeout app.log.2.gz`","`gzip -d timeout app.log.2.gz`","`tar -xf app.log.2.gz timeout`"],
+    x:"`zgrep` decompresses on the fly. `zcat` and `zless` do the same for printing and paging. Plain `grep` only sees compressed bytes." },
+
+  { id:'161', o:'1.7', q:"Which command lists all libvirt virtual machines, including those that are shut off?",
+    c:["`virsh list --all`","`virsh list`","`virsh dominfo --all`","`qemu-img info --all`"],
+    x:"Plain `virsh list` shows only running guests. libvirt calls a virtual machine a domain, so you'll see that word in many commands." },
+  { id:'162', o:'1.7', q:"Which command converts a raw disk image to qcow2?",
+    c:["`qemu-img convert -O qcow2 disk.raw disk.qcow2`","`qemu-img resize disk.raw disk.qcow2`","`virsh migrate disk.raw disk.qcow2`","`dd if=disk.raw of=disk.qcow2`"],
+    x:"`qemu-img convert` rewrites the image, and `-O` sets the output format. `dd` would only make another raw copy with a misleading name." },
+  { id:'163', o:'1.7', q:"A guest should appear on the physical LAN with its own address from the LAN's DHCP server. Which network type fits?",
+    c:["Bridged","NAT","Host-only","Isolated"],
+    x:"A bridge connects the guest to the same layer 2 network as the host. NAT hides guests behind the host's address, and host-only or isolated networks don't reach the LAN." },
+  { id:'164', o:'1.7', q:"What do VirtIO drivers give a KVM guest?",
+    c:["Faster disk and network I/O, with the guest's cooperation", "Full emulation of older physical disk and network hardware", "Direct ownership of a physical PCI card in the host", "Automatic encryption of the guest's disk image"],
+    x:"VirtIO devices are paravirtualized: the guest knows it is virtual and skips slow hardware emulation. Giving a guest a physical card is PCI passthrough." },
+  { id:'165', o:'1.7', q:"What does `virsh destroy web01` do?",
+    c:["Forces the guest off, like pulling the power cord","Deletes the guest and its disk images","Shuts the guest's OS down cleanly","Removes the guest's snapshots only"],
+    x:"Despite the name, `destroy` only stops the guest abruptly; its definition and disks remain. `shutdown` asks the guest OS to stop, and `undefine` removes the definition." },
+
+  // ── 2.0 Services and User Management ──
+  { id:'201', o:'2.1', q:"What happens to a hard link when the original file name is deleted?",
+    c:["It still works, because it shares the same inode", "It breaks, because its target path is gone", "It turns into a symbolic link to the old path", "It stays, but becomes an empty file"],
+    x:"Data is freed only when the last hard link is removed and no process has the file open. A symbolic link stores a path, so it does break." },
+  { id:'202', o:'2.1', q:"Which command finds files under `/var` that are larger than 500 MiB?",
+    c:["`find /var -type f -size +500M`","`find /var -type f -size 500M`","`locate /var -size +500M`","`ls -R /var -gt 500M`"],
+    x:"The `+` means \"more than\". Without it, `find` looks for files that round to exactly 500 MiB. `locate` searches a name database and knows nothing about size." },
+  { id:'203', o:'2.1', q:"In `ls -l /dev`, a line begins with `b`, as in `brw-rw----`. What is it?",
+    c:["A block device, such as a disk","A character device, such as a terminal","A backup copy of a device","A broken symbolic link"],
+    x:"`b` is block, `c` is character, `l` is a symbolic link and `d` is a directory. Special character devices such as `/dev/null` start with `c`." },
+  { id:'204', o:'2.1', q:"`umount /mnt/data` says the target is busy. Which command shows what is using it?",
+    c:["`lsof +f -- /mnt/data`","`stat /mnt/data`","`file /mnt/data`","`du -s /mnt/data`"],
+    x:"`lsof` lists open files and the processes holding them. `fuser -vm /mnt/data` is another good choice. A shell that has changed into the directory counts too." },
+  { id:'205', o:'2.1', q:"Which command creates a symbolic link named `current` that points to `/opt/app-2.4`?",
+    c:["`ln -s /opt/app-2.4 current`","`ln -s current /opt/app-2.4`","`ln /opt/app-2.4 current`","`cp -s current /opt/app-2.4`"],
+    x:"The order is target first, then link name, just like `cp source dest`. Without `-s` you'd be asking for a hard link, which isn't allowed for directories." },
+
+  { id:'211', o:'2.2', q:"`maria` is in the groups `wheel` and `web`. An admin runs `usermod -G docker maria`. Which extra groups does `maria` have now?",
+    c:["Only `docker`","`wheel`, `web` and `docker`","`wheel` and `web`; the command fails","None, because `-G` needs a GID"],
+    x:"`-G` replaces the whole list of supplementary groups. Add `-a` to append: `usermod -aG docker maria`. Forgetting it is a classic way to lose `sudo` access.",
+    s:"A plain list after `-G` replaces the groups on Solaris too, but the Linux fix is the separate `-a` flag." },
+  { id:'212', o:'2.2', q:"You must add `sam` to the `developers` group and keep the existing groups. Which command is safe?",
+    c:["`usermod -aG developers sam`","`usermod -G developers sam`","`usermod -g developers sam`","`groupmod -n developers sam`"],
+    x:"`-a` means append and only works with `-G`. Lowercase `-g` changes the primary group, and `groupmod -n` renames a group. The user must log in again to pick up the change." },
+  { id:'213', o:'2.2', q:"Files placed in `/etc/skel` are used for what?",
+    c:["They're copied into each new user's home directory", "They're run at every login for all users", "They're copied into every existing home directory", "They set the default password rules for new users"],
+    x:"`/etc/skel` is a template for new home directories. It has no effect on users who already exist. Scripts run at login belong in `/etc/profile` or `/etc/profile.d`." },
+  { id:'214', o:'2.2', q:"Which command forces `lee` to choose a new password at the next login?",
+    c:["`chage -d 0 lee`","`chage -E 0 lee`","`passwd -l lee`","`usermod -s /sbin/nologin lee`"],
+    x:"`-d 0` sets the last change date to day zero, so the password counts as expired. `-E 0` expires the whole account, and `passwd -l` locks the password.",
+    s:"`passwd -f` does this on Solaris. On Linux, use `chage -d 0` or `passwd -e`." },
+  { id:'215', o:'2.2', q:"Users come from both local files and LDAP. Which command shows the full account entry for `kim`, wherever it's stored?",
+    c:["`getent passwd kim`","`grep kim /etc/passwd`","`lastlog -u kim`","`cat /etc/shadow`"],
+    x:"`getent` asks every source listed in `/etc/nsswitch.conf`. `grep` on `/etc/passwd` only finds local accounts." },
+
+  { id:'221', o:'2.3', q:"`ps` shows a process in state `Z`. What does that mean?",
+    c:["It has exited, but its parent hasn't collected its exit status","It's waiting for disk I/O and can't be interrupted","It was paused with Ctrl+Z","It's sleeping until a timer fires"],
+    x:"A zombie uses no CPU, and `kill -9` can't affect it because it's already dead. Fix or restart the parent. State `D` is uninterruptible I/O wait and `T` is stopped." },
+  { id:'222', o:'2.3', q:"What does `kill 4321` send when no signal is given?",
+    c:["SIGTERM (15)","SIGKILL (9)","SIGHUP (1)","SIGINT (2)"],
+    x:"SIGTERM asks the process to exit and lets it clean up. Use SIGKILL only as a last resort, because the process can't catch it or tidy up." },
+  { id:'223', o:'2.3', q:"A backup job is starving other work. Which command lowers the priority of running PID 900?",
+    c:["`renice -n 15 -p 900`","`nice -n 15 900`","`renice -n -15 -p 900`","`kill -15 900`"],
+    x:"Nice values run from -20 (highest priority) to 19 (lowest), so a bigger number is \"nicer\" to others. `nice` starts a new command; `renice` changes a running one." },
+  { id:'224', o:'2.3', q:"When does the cron entry `30 2 * * 1 /usr/local/bin/report` run?",
+    c:["2:30 AM every Monday","2:30 AM on the first of each month","Every 30 minutes on Mondays","2:30 AM every January"],
+    x:"The fields are minute, hour, day of month, month and day of week. The `1` is in the fifth field, so it means Monday." },
+  { id:'225', o:'2.3', q:"You need every process named `worker` to stop, without looking up PIDs. Which command works on Linux?",
+    c:["`killall worker`","`kill worker`","`jobs -k worker`","`bg worker`"],
+    x:"On Linux, `killall` and `pkill` match by name. Plain `kill` needs a PID or a job number.",
+    s:"Careful: `killall` on Solaris kills every process it can, as part of shutdown. Use `pkill` there." },
+
+  { id:'231', o:'2.4', q:"On RHEL, which command tells you which package owns `/usr/sbin/sshd`?",
+    c:["`rpm -qf /usr/sbin/sshd`","`rpm -ql /usr/sbin/sshd`","`rpm -e /usr/sbin/sshd`","`dpkg -S /usr/sbin/sshd`"],
+    x:"`-qf` means \"query file\". `-ql` goes the other way and lists the files in a package. `dpkg -S` is the Debian and Ubuntu version." },
+  { id:'232', o:'2.4', q:"On an Ubuntu server, a pinned application needs `libfoo` to stay at its current version during upgrades. What do you run?",
+    c:["`apt-mark hold libfoo`","`apt purge libfoo`","`apt-mark auto libfoo`","`apt install --reinstall libfoo`"],
+    x:"A held package is skipped by upgrades until you run `apt-mark unhold`. On dnf systems, add an `exclude=` line or use the versionlock plugin." },
+  { id:'233', o:'2.4', q:"Two Java versions are installed. Which tool switches the system default for the `java` command?",
+    c:["`update-alternatives`","`ldconfig`","`depmod`","`chsh`"],
+    x:"`update-alternatives --config java` manages the symbolic links that choose between versions. On RHEL the command is also available as `alternatives`.",
+    s:"This does the job of `pkg set-mediator`." },
+  { id:'234', o:'2.4', q:"A dnf repository file contains `gpgcheck=0`. Why is that a concern?",
+    c:["Package signatures aren't checked before installing", "The repository is disabled until it's changed to 1", "Packages are downloaded over an unencrypted link", "Only root can see what the repository contains"],
+    x:"Signature checking proves that packages came from the publisher and weren't changed. `enabled=0` is the setting that turns a repository off." },
+  { id:'235', o:'2.4', q:"You edited an Nginx config file. What should you run before reloading the service?",
+    c:["`nginx -t`","`nginx -s stop`","`systemctl mask nginx`","`systemctl daemon-reload`"],
+    x:"`nginx -t` tests the configuration and reports the line with a problem. `daemon-reload` is for changes to systemd unit files, not to an application's own config." },
+
+  { id:'241', o:'2.5', q:"You edited `/etc/systemd/system/app.service` by hand. What must you run before restarting the service?",
+    c:["`systemctl daemon-reload`","`systemctl reload app`","`systemctl enable app`","`systemctl isolate app`"],
+    x:"systemd caches unit files, so it needs `daemon-reload` to read your edit. `systemctl reload app` asks the application to reread its own config. `systemctl edit` does the daemon-reload for you." },
+  { id:'242', o:'2.5', q:"Which command starts `httpd` now and also at every boot?",
+    c:["`systemctl enable --now httpd`","`systemctl enable httpd`","`systemctl start httpd`","`systemctl unmask httpd`"],
+    x:"`enable` only affects boot, and `start` only affects right now. `--now` combines them.",
+    s:"`svcadm enable` starts a service and keeps it on after reboot. On Linux, plain `enable` doesn't start it." },
+  { id:'243', o:'2.5', q:"A service must not be started by anyone or by any other unit. Which command does that?",
+    c:["`systemctl mask`","`systemctl disable`","`systemctl stop`","`systemctl revert`"],
+    x:"Masking links the unit to `/dev/null`, so nothing can start it. A disabled service can still be started by hand or as a dependency." },
+  { id:'244', o:'2.5', q:"A server should boot to a text login, not the graphical desktop. Which command sets that?",
+    c:["`systemctl set-default multi-user.target`","`systemctl set-default graphical.target`","`systemctl isolate rescue.target`","`systemctl set-default network.target`"],
+    x:"`multi-user.target` is the full system without a GUI. `isolate` switches the current session and doesn't change the default.",
+    s:"The old Linux runlevel 5 meant graphical login. On Solaris, `init 5` powers the machine off." },
+  { id:'245', o:'2.5', q:"Which command shows the units that took longest to start at boot?",
+    c:["`systemd-analyze blame`","`systemctl list-timers`","`timedatectl status`","`journalctl --vacuum-time=1d`"],
+    x:"`systemd-analyze blame` sorts units by start-up time. `systemd-analyze critical-chain` shows which ones actually held up the boot." },
+
+  { id:'251', o:'2.6', q:"In `podman run -p 8080:80 web`, what does `8080:80` mean?",
+    c:["Host port 8080 goes to container port 80","Container port 8080 goes to host port 80","Ports 80 to 8080 are all opened","The container is limited to 80 of 8080 connections"],
+    x:"The order is host first, then container. Volume mappings with `-v host:container` use the same order." },
+  { id:'252', o:'2.6', q:"A Dockerfile has `ENTRYPOINT [\"ping\"]` and `CMD [\"localhost\"]`. What does `docker run img 10.0.0.1` run?",
+    c:["`ping 10.0.0.1`","`ping localhost 10.0.0.1`","`ping localhost`","`10.0.0.1`"],
+    x:"Arguments after the image name replace CMD, while ENTRYPOINT stays. That makes CMD a good place for default arguments." },
+  { id:'253', o:'2.6', q:"On a host with SELinux enforcing, a container can't read its bind-mounted directory `/srv/web`. Ordinary permissions are fine. Which option fixes it?",
+    c:["`-v /srv/web:/web:Z`","`-v /srv/web:/web:ro`","`-p /srv/web:/web`","`-e /srv/web=/web`"],
+    x:"`:Z` relabels the content so this container may use it. Lowercase `:z` labels it for sharing between containers. Don't use either on system directories such as `/etc` or `/home`." },
+  { id:'254', o:'2.6', q:"Which command opens a shell in the container `db`, which is already running?",
+    c:["`docker exec -it db /bin/sh`","`docker run -it db /bin/sh`","`docker logs -it db /bin/sh`","`docker inspect db /bin/sh`"],
+    x:"`exec` runs a command in an existing container. `run` always creates a new container from an image." },
+  { id:'255', o:'2.6', q:"Why are rootless (unprivileged) containers safer than privileged ones?",
+    c:["An escaped process has only an ordinary user's rights on the host", "A container without root can't use the host's network at all", "Their images are always signed and encrypted on disk", "Each one runs its own kernel, separate from the host's"],
+    x:"In a rootless container, root inside maps to a normal user outside. All containers share the host's kernel, which is what separates them from virtual machines.",
+    s:"The shared kernel is familiar from zones, but a container usually packages one application, not a whole managed OS instance." },
+  // ── 3.0 Security ──
+  { id:'301', o:'3.1', q:"Which command shows today's log messages for the `sshd` unit only?",
+    c:["`journalctl -u sshd --since today`","`journalctl -k --since today`","`dmesg -u sshd`","`logrotate -u sshd`"],
+    x:"`-u` filters by systemd unit. `-k` shows kernel messages. The unit is named `ssh` on Debian and Ubuntu." },
+  { id:'302', o:'3.1', q:"In a PAM file, what does the control flag `requisite` do when its module fails?",
+    c:["Stops at once and denies access","Records the failure but still runs the remaining modules","Ignores the failure","Grants access if a later module succeeds"],
+    x:"`requisite` fails immediately. `required` also leads to denial, but the rest of the stack runs first, so an attacker can't tell which check failed." },
+  { id:'303', o:'3.1', q:"You want the audit system to record every write or attribute change to `/etc/shadow`. Which rule does it?",
+    c:["`auditctl -w /etc/shadow -p wa -k shadow`","`auditctl -w /etc/shadow -p rx -k shadow`","`ausearch -f /etc/shadow -p wa`","`chattr +a /etc/shadow`"],
+    x:"`-w` watches a path, `-p wa` means write and attribute changes, and `-k` adds a search tag. Put it in `/etc/audit/rules.d/` to keep it after a reboot. `ausearch` reads the results." },
+  { id:'304', o:'3.1', q:"Which command joins a Linux server to an Active Directory domain and sets up SSSD?",
+    c:["`realm join`","`kinit`","`smbpasswd -a`","`ldapsearch`"],
+    x:"`realm join example.com` finds the domain, joins it and configures SSSD or Winbind. `kinit` only gets a Kerberos ticket for a user." },
+  { id:'305', o:'3.1', q:"Kerberos logins started failing on one server right after its clock drifted by 20 minutes. Why?",
+    c:["Kerberos needs closely matching clocks to accept tickets", "Kerberos encrypts each password with the current date", "The server's DNS record expired when its clock moved", "Kerberos works only when every host is set to UTC"],
+    x:"By default, Kerberos allows about five minutes of clock difference, which helps block replayed tickets. Check NTP with `timedatectl` or `chronyc tracking`." },
+
+  { id:'311', o:'3.2', q:"You run `firewall-cmd --add-service=https`. It works, but the rule is gone after a reboot. What was missing?",
+    c:["`--permanent`","`--reload`","`--panic-on`","`--zone=trusted`"],
+    x:"Without `--permanent`, only the runtime rules change. With it, only the saved rules change until you run `firewall-cmd --reload`. `--runtime-to-permanent` saves what is running now." },
+  { id:'312', o:'3.2', q:"A Linux host has two network cards and correct routes, but it won't pass traffic between them. Which setting is needed?",
+    c:["`net.ipv4.ip_forward=1`","`net.ipv4.tcp_syncookies=1`","`net.ipv4.icmp_echo_ignore_all=1`","`vm.swappiness=1`"],
+    x:"The kernel drops traffic that isn't addressed to it unless forwarding is on. Set it with `sysctl -w` for now, and in `/etc/sysctl.d/` to keep it.",
+    s:"`routeadm` or `ipadm` handles this on Solaris." },
+  { id:'313', o:'3.2', q:"Internal hosts with private addresses need to reach the internet through one public address. What does the firewall apply?",
+    c:["Source NAT (masquerading)","Destination NAT","A stateless drop rule","An ipset"],
+    x:"SNAT rewrites the source address on the way out. DNAT rewrites the destination, for example to forward a public port to an internal server." },
+  { id:'314', o:'3.2', q:"What can a stateful firewall do that a simple stateless one can't?",
+    c:["Allow replies to connections started from inside", "Block incoming traffic by its destination port", "Block traffic from a particular source address", "Tell TCP packets apart from UDP packets"],
+    x:"A stateful firewall tracks connections, so it recognizes reply traffic. Stateless filters judge each packet alone, using details such as address, port and protocol." },
+
+  { id:'321', o:'3.3', q:"What is the safest way to change sudo rules?",
+    c:["Use `visudo`, which checks the syntax before saving","Edit `/etc/sudoers` with `vi` as root","Append lines with `echo >> /etc/sudoers`","Run `chmod 777 /etc/sudoers`, then edit it"],
+    x:"A syntax error in the sudoers file can lock everyone out of `sudo`. `visudo` catches it first. `visudo -f /etc/sudoers.d/web` does the same for drop-in files.",
+    s:"Linux shops usually use `sudo` where Solaris would use roles and `pfexec`." },
+  { id:'322', o:'3.3', q:"What does the leading `2` do in `chmod 2775 /srv/team`?",
+    c:["New files in the directory inherit its group","Only a file's owner can delete it","Programs in it run as their owner","Files in it can't be changed"],
+    x:"2 is setgid. On a directory it makes new files take the directory's group, which suits shared folders. 1 is the sticky bit (only owners delete) and 4 is setuid." },
+  { id:'323', o:'3.3', q:"With `umask 027`, which permissions does a newly created regular file normally get?",
+    c:["`640`","`750`","`644`","`027`"],
+    x:"Files start at 666 and lose the masked bits, leaving 640. Directories start at 777, so they'd get 750." },
+  { id:'324', o:'3.3', q:"You moved web files from your home directory to `/var/www/html`. Permissions look right, but SELinux blocks access. What is the best fix?",
+    c:["`restorecon -Rv /var/www/html`","`setenforce 0`","`chmod -R 777 /var/www/html`","`setsebool -P httpd_enable_homedirs on`"],
+    x:"`mv` keeps the old label, so the files are still marked as home content. `restorecon` applies the label that policy expects there. `setenforce 0` hides the problem by turning protection off." },
+  { id:'325', o:'3.3', q:"Even root gets \"Operation not permitted\" when deleting `/etc/resolv.conf`. `lsattr` shows an `i`. What do you run first?",
+    c:["`chattr -i /etc/resolv.conf`","`chmod u+w /etc/resolv.conf`","`setfacl -b /etc/resolv.conf`","`chown root /etc/resolv.conf`"],
+    x:"The immutable attribute blocks changes even by root until it's cleared. Find out why it was set before removing it." },
+
+  { id:'331', o:'3.4', q:"An account runs a background service and should never log in interactively. Which shell should it have?",
+    c:["`/sbin/nologin`","`/bin/rbash`","`/bin/sh`","`/bin/bash`"],
+    x:"`nologin` politely refuses an interactive login. `rbash` still gives a shell, just a restricted one." },
+  { id:'332', o:'3.4', q:"Which combination is true multifactor authentication?",
+    c:["A password and a code from a hardware token","A password and a security question","A PIN and a password","A fingerprint and a face scan"],
+    x:"Factors must be of different kinds: something you know, have or are. Two passwords, or two biometrics, are the same kind twice." },
+  { id:'333', o:'3.4', q:"Where do you set the default maximum password age for accounts created in the future?",
+    c:["`/etc/login.defs`","`/etc/shadow`","`/etc/securetty`","`/etc/issue`"],
+    x:"`PASS_MAX_DAYS` in `/etc/login.defs` applies to new accounts. Use `chage -M` for ones that already exist.",
+    s:"This covers part of what `/etc/default/passwd` does on Solaris." },
+  { id:'334', o:'3.4', q:"Why check new passwords against a list of breached passwords?",
+    c:["Attackers try known leaked passwords first", "Leaked passwords are always too short to be safe", "The check makes hashing passwords unnecessary", "The check can take the place of multifactor login"],
+    x:"A password can meet every complexity rule and still be in attackers' word lists. Checking for that complements length rules and MFA; it doesn't replace them." },
+
+  { id:'341', o:'3.5', q:"You need full encryption of a data partition on Linux. Which command prepares it?",
+    c:["`cryptsetup luksFormat /dev/sdb1`","`gpg -c /dev/sdb1`","`openssl req -new /dev/sdb1`","`sha256sum /dev/sdb1`"],
+    x:"LUKS is the standard for encrypting block devices, and LUKS2 uses Argon2 to slow down password guessing. The command destroys existing data. `gpg` is for individual files." },
+  { id:'342', o:'3.5', q:"You download an ISO and its published SHA-256 checksum. What does a matching checksum prove?",
+    c:["The file is the same one the checksum was made from", "The file has been scanned and is free of malware", "The file really came from the publisher you trust", "The file was encrypted while it was downloaded"],
+    x:"A hash shows integrity only. If an attacker replaced both the file and the checksum, they'd still match. A GPG signature is what ties the file to a publisher." },
+  { id:'343', o:'3.5', q:"You want to send Ana a file that only Ana can read. With GPG, which key encrypts it?",
+    c:["Ana's public key","Ana's private key","Your public key","Your private key"],
+    x:"Anyone can encrypt with a public key, but only the matching private key can decrypt. You'd use your own private key to sign the file." },
+  { id:'344', o:'3.5', q:"Which command shows the certificate a live HTTPS server is presenting, including its chain?",
+    c:["`openssl s_client -connect example.com:443 -showcerts`","`openssl genrsa -out example.com 2048`","`openssl x509 -req -in example.com:443`","`ssh-keyscan example.com:443`"],
+    x:"`s_client` opens a real TLS connection and prints what the server sends. Pipe the output to `openssl x509 -noout -dates` to check when it expires." },
+  { id:'345', o:'3.5', q:"What does HMAC add to a plain hash?",
+    c:["A shared secret key, which also proves who could make it", "Encryption, so nobody else can read the message", "A public certificate, signed by a trusted authority", "Compression, so the message takes less space to send"],
+    x:"Anyone can compute a plain hash, but only holders of the secret key can make a valid HMAC. That proves integrity and authenticity. The message itself isn't hidden." },
+
+  { id:'351', o:'3.6', q:"A scanner flags your RHEL web server because its version number looks old. The vendor says the CVE is fixed in your build. What explains this?",
+    c:["The vendor backported the fix and kept the old version number", "The scanner found a new flaw that the vendor hasn't seen", "The CVE applies only to web servers running on Windows", "The package was installed without checking its signature"],
+    x:"Enterprise distributions often patch the older version they ship. Check the vendor's advisory or `rpm -q --changelog` before calling it a real finding." },
+  { id:'352', o:'3.6', q:"Which tool stores a baseline of file hashes and later reports what changed?",
+    c:["AIDE","`nmap`","`fail2ban`","`logrotate`"],
+    x:"AIDE compares files with a saved database. Keep that database somewhere an attacker can't edit it, and create it while the system is known to be clean.",
+    s:"The same idea as `bart` on Solaris." },
+  { id:'353', o:'3.6', q:"An encrypted SSD must be made unreadable quickly before disposal. Which method suits it best?",
+    c:["Cryptographic erase: destroy the encryption key","Delete the files and empty the trash","Run `mkfs` on the partition","Run `shred` on each file"],
+    x:"Without the key, all the encrypted data is useless. `shred` is unreliable on SSDs because wear levelling writes to different cells, and `mkfs` leaves most data in place." },
+  { id:'354', o:'3.6', q:"Which tool checks a Linux host against a published security baseline and reports pass or fail for each rule?",
+    c:["OpenSCAP","`tcpdump`","`rsyslog`","`badblocks`"],
+    x:"OpenSCAP (`oscap`) evaluates a system against SCAP content, including profiles based on CIS Benchmarks and DISA STIGs." },
+
+  // ── 4.0 Automation, Orchestration, and Scripting ──
+  { id:'401', o:'4.1', q:"You run the same well-written Ansible playbook twice. The second run reports `changed=0`. What does that show?",
+    c:["The system was already in the state the tasks describe", "The second run failed, but Ansible hid the error", "Ansible cached the first run and skipped the hosts", "The playbook switched itself to check mode"],
+    x:"Idempotent tasks describe an end state and act only when something differs. That's why running a playbook again is safe." },
+  { id:'402', o:'4.1', q:"Which Ansible task is NOT idempotent as written?",
+    c:["`shell: echo 'x=1' >> /etc/app.conf`","`package: name=httpd state=present`","`service: name=httpd state=started`","`file: path=/srv/app state=directory`"],
+    x:"The `shell` task adds another line on every run. The `lineinfile` module would add it only if it's missing. The other tasks describe a state, so repeats change nothing." },
+  { id:'403', o:'4.1', q:"What does it mean that Ansible is agentless?",
+    c:["Managed Linux hosts usually need only SSH and Python", "Managed hosts fetch their own config every 30 minutes", "It works without any inventory of managed hosts", "It can manage only the machine it's installed on"],
+    x:"The control node pushes changes over SSH. Puppet's usual setup is different: an agent on each host checks in with a server and uses certificates." },
+  { id:'404', o:'4.1', q:"In OpenTofu, what is the state file for?",
+    c:["Mapping the code to the real resources it manages","Listing the hosts to reach over SSH","Storing the provider's source code","Recording Git history"],
+    x:"OpenTofu compares your code with its state and the real infrastructure to plan changes. Protect the state file, because it can contain secrets in plain text." },
+  { id:'405', o:'4.1', q:"A Kubernetes application needs a database password. Which object is meant for it?",
+    c:["Secret","ConfigMap","Service","Deployment"],
+    x:"Secrets are for sensitive values and ConfigMaps for ordinary settings. Secrets are only base64-encoded by default, so restrict access and turn on encryption at rest." },
+  { id:'406', o:'4.1', q:"New cloud VMs should create a user and install packages on first boot. Which tool is made for that?",
+    c:["cloud-init","Kickstart","`anacron`","Docker Swarm"],
+    x:"cloud-init reads user data that you supply when creating the instance. Kickstart automates a RHEL-family installation from installer media, before an OS exists." },
+
+  { id:'411', o:'4.2', q:"In Bash, which test is true only when `/etc/app.conf` exists and is a regular file?",
+    c:["`[[ -f /etc/app.conf ]]`","`[[ -d /etc/app.conf ]]`","`[[ -z /etc/app.conf ]]`","`[[ -n /etc/app.conf ]]`"],
+    x:"`-f` tests for a regular file and `-d` for a directory. `-z` and `-n` check whether a string is empty, so `-n` here is always true, even if the file is missing." },
+  { id:'412', o:'4.2', q:"What does `echo ${PORT:-8080}` print if `PORT` isn't set?",
+    c:["`8080`","`-8080`","An empty line","An unbound variable error"],
+    x:"`:-` supplies a default when the variable is unset or empty, without changing the variable. `:=` would also assign it." },
+  { id:'413', o:'4.2', q:"Which Bash condition correctly checks whether the number in `$n` is greater than 10?",
+    c:["`[[ $n -gt 10 ]]`","`[[ $n > 10 ]]`","`[[ $n => 10 ]]`","`[[ $n >> 10 ]]`"],
+    x:"Inside `[[ ]]`, `>` compares text, so 9 would count as greater than 10. Use `-gt` or `(( n > 10 ))` for numbers." },
+  { id:'414', o:'4.2', q:"A script runs `grep -q root /etc/passwd`, and the next line is `echo $?`. The text was found. What is printed?",
+    c:["`0`","`1`","`root`","`true`"],
+    x:"`$?` holds the exit status of the last command, and 0 means success. `grep` returns 1 when nothing matches and 2 when there's an error." },
+  { id:'415', o:'4.2', q:"What does the first line `#!/usr/bin/env bash` do?",
+    c:["Runs the script with the first `bash` found in PATH","Runs the script in a restricted shell","Exports PATH to child processes","Nothing, because it's a comment"],
+    x:"The kernel reads the `#!` line to pick an interpreter when you run the script directly. If you type `sh script.sh`, that line is ignored and `sh` is used." },
+  { id:'416', o:'4.2', q:"File names may contain spaces. Which loop handles every `.log` file in the directory correctly?",
+    c:["`for f in *.log; do gzip \"$f\"; done`","`for f in $(ls *.log); do gzip $f; done`","`for f in *.log; do gzip $f; done`","`while f in *.log; do gzip \"$f\"; done`"],
+    x:"The glob gives whole names, and the quotes keep each one together. `$(ls)` splits names at spaces, and an unquoted `$f` does too." },
+
+  { id:'421', o:'4.3', q:"Why create a Python virtual environment for a script?",
+    c:["Its packages stay separate from the system's", "Its code runs faster than with the system's Python", "Its source code is encrypted on disk", "Its script runs inside a small virtual machine"],
+    x:"`python3 -m venv .venv` creates an isolated set of packages. Installing with `pip` into the system Python can break tools the OS relies on." },
+  { id:'422', o:'4.3', q:"Which Python data type stores key and value pairs, such as host names and IP addresses?",
+    c:["`dict`","`list`","`str`","`bool`"],
+    x:"A dictionary looks like `{\"web01\": \"10.0.0.5\"}`. A list is an ordered series of values found by position." },
+  { id:'423', o:'4.3', q:"A Python script fails with `IndentationError`. What is the likely cause?",
+    c:["The spaces that mark a code block are inconsistent","A closing brace is missing","A line lacks a semicolon","A module isn't installed"],
+    x:"Python uses indentation to define blocks, not braces. PEP 8, the style guide, recommends four spaces per level. A missing module raises `ModuleNotFoundError`." },
+  { id:'424', o:'4.3', q:"In an active virtual environment, how do you install every dependency listed in `requirements.txt`?",
+    c:["`pip install -r requirements.txt`","`pip freeze requirements.txt`","`python3 requirements.txt`","`pip show -r requirements.txt`"],
+    x:"`-r` reads the list from a file. `pip freeze > requirements.txt` goes the other way and creates the list from what is installed." },
+
+  { id:'431', o:'4.4', q:"What does `git fetch origin` change?",
+    c:["Your remote-tracking branches, not your working files", "Your current branch and the files you're working on", "The branches stored in the remote repository", "The staging area, ready for your next commit"],
+    x:"`fetch` downloads new commits so you can look at them, for example with `git log HEAD..origin/main`. Your own branch doesn't move until you merge or rebase." },
+  { id:'432', o:'4.4', q:"What is `git pull` equal to with default settings?",
+    c:["`git fetch` followed by `git merge`","`git fetch` followed by `git push`","`git clone` followed by `git checkout`","`git stash` followed by `git fetch`"],
+    x:"`pull` downloads and then integrates, so it can change your files. Use `fetch` alone when you want to look first. `pull --rebase` swaps the merge for a rebase." },
+  { id:'433', o:'4.4', q:"You're halfway through a change and must switch branches for an urgent fix. What puts the unfinished work aside without a commit?",
+    c:["`git stash`","`git reset --hard`","`git tag`","`git rebase`"],
+    x:"`git stash` saves your changes and cleans the working tree. `git stash pop` brings them back. `git reset --hard` would throw them away." },
+  { id:'434', o:'4.4', q:"Which command creates a branch named `fix-dns` and switches to it?",
+    c:["`git checkout -b fix-dns`","`git branch fix-dns`","`git checkout fix-dns`","`git merge fix-dns`"],
+    x:"`git branch` creates the branch but leaves you where you are. `git switch -c fix-dns` is the newer way to create and switch." },
+  { id:'435', o:'4.4', q:"You add `secrets.env` to `.gitignore`, but Git still tracks changes to it. Why?",
+    c:["It was committed earlier, so Git already tracks it", "`.gitignore` works only from your home directory", "Git starts ignoring files only after the next push", "Git ignores only files that have no content"],
+    x:"Run `git rm --cached secrets.env` to stop tracking it. The old contents stay in history, so change any passwords that were in the file." },
+  { id:'436', o:'4.4', q:"Why avoid rebasing commits that teammates have already pulled?",
+    c:["It replaces commits that their work is based on", "It deletes the branch from the remote repository", "It works only on the `main` branch", "It stops anyone from pushing to the branch again"],
+    x:"Rebase makes new commits with new IDs. That's fine for private work, but on shared branches it causes duplicates and conflicts. Merge keeps the existing commits." },
+
+  { id:'441', o:'4.5', q:"An AI assistant writes a script that deletes old backups. What should you do before using it in production?",
+    c:["Read it, understand it and test it somewhere safe","Run it at once, since the syntax is valid","Ask the same assistant whether it's correct, then run it","Run it as root so permissions don't interfere"],
+    x:"Generated code can look right and still be wrong. You're responsible for reviewing and testing it, and asking the same tool to approve itself isn't an independent check." },
+  { id:'442', o:'4.5', q:"A teammate wants to paste a production config containing customer data into a public AI chatbot. What is the main concern?",
+    c:["Confidential data could leave the company's control", "The chatbot won't understand the config file's format", "The company would lose the copyright to its config", "The production server would slow down while it's read"],
+    x:"Data governance comes first: follow company policy, remove sensitive values, or use an approved or locally hosted model." },
+  { id:'443', o:'4.5', q:"Which prompt is most likely to give a usable script the first time?",
+    c:["\"Write a read-only Bash script for RHEL 9 that lists files over 1 GB in /var\"", "\"Write a really good, professional script that will help me with my server\"", "\"You're a Linux expert. Make my system faster using all the best practices\"", "\"My disk has a problem again. Fix it with a script, and make it a short one\""],
+    x:"Good prompts name the platform, the task, the limits and the output you want. Vague prompts make the model guess." },
+  // ── 5.0 Troubleshooting ──
+  { id:'501', o:'5.1', q:"A team promises customers 99.9% uptime in a contract. What is that contract called?",
+    c:["SLA","SLI","SLO","MIB"],
+    x:"The agreement (SLA) is the promise to customers. The objective (SLO) is the internal target, and the indicator (SLI) is the measurement itself." },
+  { id:'502', o:'5.1', q:"What makes an SNMP trap different from normal SNMP polling?",
+    c:["The device sends it on its own when something happens","The monitoring server asks for it on a schedule","It's always encrypted","It can only report CPU load"],
+    x:"Traps are pushed by the device, usually to UDP port 162. Polling is a question from the monitoring server, usually to UDP port 161." },
+  { id:'503', o:'5.1', q:"In SNMP, what is a MIB?",
+    c:["A definition of the values a device can report", "A password that allows reading a device's data", "A log of the alerts a device has sent before", "An interface used only for management traffic"],
+    x:"A MIB gives names and meaning to numeric object IDs (OIDs). The simple password in SNMP v1 and v2c is the community string; SNMPv3 adds real authentication and encryption." },
+  { id:'504', o:'5.1', q:"A disk alert fires and clears every few minutes as usage moves around 90%. What is the best change?",
+    c:["Alert only if the condition lasts for a while", "Delete the alert, since it always clears itself", "Check the disk once a day instead of every minute", "Send the alert to more people so someone reacts"],
+    x:"A hold time or a separate clear level stops an alert from flapping. Noisy alerts teach people to ignore them, including the important ones." },
+  { id:'505', o:'5.1', q:"What is the main benefit of sending logs from all servers to one central system?",
+    c:["You can search events across servers, even if one is lost", "Servers no longer need to write any logs of their own", "Logs take up no storage once they have been sent", "Server clocks no longer need to be kept in sync"],
+    x:"Central logs survive a failed or compromised host and let you follow an event across machines. Accurate clocks matter even more, because events are lined up by time." },
+
+  { id:'511', o:'5.2', q:"`df -h` shows 40% free on `/var`, but new files fail with \"No space left on device\". What do you check next?",
+    c:["`df -i`","`du -sh /var`","`free -h`","`lsblk`"],
+    x:"The filesystem has probably run out of inodes, often because of millions of tiny files. `df -i` shows inode use. An ext4 filesystem's inode count is fixed when it's created.",
+    s:"ZFS creates these as needed, so this may be new to you. It's a real limit on ext4." },
+  { id:'512', o:'5.2', q:"You deleted a 20 GB log, but `df` still shows the space as used. What is the likely cause?",
+    c:["A process still has the deleted file open","The filesystem is mounted read-only","The file went to `/tmp`","The inode table is full"],
+    x:"The space is freed when the last open handle closes. `lsof +L1` lists deleted files that are still open. Restart or signal the process that holds it." },
+  { id:'513', o:'5.2', q:"A bad `/etc/fstab` line sent the server to emergency mode, and root is mounted read-only. What lets you edit the file?",
+    c:["`mount -o remount,rw /`","`mount -a`","`umount /`","`fsck -y /`"],
+    x:"Remounting root read-write lets you fix the line. Then run `mount -a` to test it before rebooting. Never run `fsck` on a filesystem that is mounted read-write." },
+  { id:'514', o:'5.2', q:"A service fails to start. Which command gives its recent state and last few log lines in one view?",
+    c:["`systemctl status app`","`systemctl cat app`","`systemctl is-enabled app`","`systemctl list-units`"],
+    x:"`status` shows the exit code and the latest journal lines. For more, use `journalctl -xeu app`. `systemctl cat` prints the unit file.",
+    s:"Think of it as `svcs -xv` plus the tail of the service log." },
+  { id:'515', o:'5.2', q:"After a kernel update, a server panics at boot. What is the quickest safe way to get it running?",
+    c:["Choose the previous kernel in the GRUB menu", "Reinstall the operating system from installer media", "Boot rescue media and run `fsck` on every disk", "Swap out the memory and boot the new kernel again"],
+    x:"Distributions keep older kernels for this reason. Once it's up, look into the new kernel, its initramfs and any third-party modules." },
+  { id:'516', o:'5.2', q:"A script works in your shell but fails from cron with \"command not found\". What is the most likely reason?",
+    c:["Cron runs with a much shorter PATH","Cron can't run shell scripts","Cron always runs in a container","The script needs a `.cron` extension"],
+    x:"Cron doesn't load your login profile. Use full paths in the script, or set PATH at the top of the crontab." },
+  { id:'517', o:'5.2', q:"An ext4 filesystem on `/dev/sdb1` won't mount after a power cut. What do you run while it's unmounted?",
+    c:["`fsck /dev/sdb1`","`xfs_repair /dev/sdb1`","`mkfs.ext4 /dev/sdb1`","`resize2fs /dev/sdb1`"],
+    x:"`fsck` checks and repairs ext filesystems. `xfs_repair` is for XFS, and `mkfs` would create a new empty filesystem over your data." },
+  { id:'518', o:'5.2', q:"A user gets \"Disk quota exceeded\", yet the filesystem has plenty of space. Which command shows usage against limits for all users?",
+    c:["`repquota -a`","`df -a`","`ulimit -a`","`lsattr -a`"],
+    x:"Quotas limit each user or group whatever free space remains. `repquota -a` reports everyone, and `edquota` changes a limit. `ulimit` covers per-process limits such as open files." },
+
+  { id:'521', o:'5.3', q:"`ping 8.8.8.8` works, but `ping example.com` says the name can't be resolved. Where is the problem?",
+    c:["DNS settings, such as `/etc/resolv.conf`", "The default gateway, shown by `ip route`", "The network cable or the switch port", "The MTU, shown by `ip link`"],
+    x:"Reaching an outside address proves the link, address and gateway all work. Only name lookup is failing, so check the resolver with `dig` or `resolvectl status`." },
+  { id:'522', o:'5.3', q:"A host reaches machines on its own subnet but nothing beyond it. What do you check first?",
+    c:["The default route, with `ip route`","The DNS server, with `dig`","The hostname, with `hostname`","The ARP cache, with `arp -d`"],
+    x:"Traffic to other networks needs a gateway. Look for a `default via` line, and check that the subnet mask is right.",
+    s:"`ip route` takes the place of `netstat -rn`." },
+  { id:'523', o:'5.3', q:"SSH logins through a VPN connect and then hang, and large transfers stall, but small pings work. What is the likely cause?",
+    c:["An MTU mismatch along the path", "A wrong DNS server on the client", "An expired password on the server", "A firewall that blocks port 22"],
+    x:"Small packets fit and full-size ones are dropped. Test with `ping -M do -s 1472 host`, and use `tracepath` to find the path MTU." },
+  { id:'524', o:'5.3', q:"A connection to a server's port fails with \"Connection refused\" right away. What does this usually mean?",
+    c:["The host was reached, but nothing listens on that port", "A firewall is silently dropping the client's packets", "The server's name has no DNS record any more", "The client has no route to the server's network"],
+    x:"A refusal is an active reply. Silent dropping looks like a long wait followed by a timeout. Check the server with `ss -tlnp`. A firewall set to reject can also look like this." },
+  { id:'525', o:'5.3', q:"A gigabit server is slow. `ethtool eth0` shows 100Mb/s and half duplex. What is the likely problem?",
+    c:["Speed and duplex negotiation went wrong", "The interface has the wrong IP address", "The server's DNS cache has filled up", "The routing table has grown too large"],
+    x:"Both ends should negotiate the same speed and duplex. Check the cable and the switch port, and don't force settings on only one side.",
+    s:"This is `dladm show-phys` territory on Solaris." },
+  { id:'526', o:'5.3', q:"Connectivity to one server comes and goes. The ARP table shows its IP address switching between two MAC addresses. What is the likely cause?",
+    c:["Two devices are using the same IP address", "The server's MTU is smaller than the switch's", "The server has run out of free source ports", "The server's DNS record has a very short TTL"],
+    x:"Each device answers for the same IP address, so traffic goes to whichever replied last. `arping -D` can check for a duplicate. It can also be a sign of ARP spoofing." },
+  { id:'527', o:'5.3', q:"A client has the address 169.254.10.7. What does that tell you?",
+    c:["No DHCP server answered, so it gave itself an address", "A DHCP server gave it a valid public address", "It's using IPv6 only, and this is a placeholder", "Its firewall is blocking requests to the DNS server"],
+    x:"169.254.0.0/16 is the link-local range. Check the link, the VLAN and the DHCP server, or set a static address." },
+
+  { id:'531', o:'5.4', q:"A web app can't connect to its database. It works after `setenforce 0`. What is the right permanent fix?",
+    c:["Turn enforcing back on and set the right SELinux boolean", "Leave SELinux in permissive mode and watch the logs", "Set `SELINUX=disabled` in its config file and reboot", "Run the web server as root with enforcing turned on"],
+    x:"The test proved SELinux was the cause. `setsebool -P httpd_can_network_connect_db on` allows just that. `ausearch -m avc` or `sealert` shows what was denied." },
+  { id:'532', o:'5.4', q:"SSH key login fails for one user, though the key is correct. The server log says \"bad ownership or modes\". What fixes it?",
+    c:["`chmod 700 ~/.ssh` and `chmod 600 ~/.ssh/authorized_keys`","`chmod 777 ~/.ssh`","`chmod 644 ~/.ssh/id_ed25519`","`chown root ~/.ssh`"],
+    x:"sshd rejects keys if others could change those files. The user must own them, and the home directory can't be writable by others either." },
+  { id:'533', o:'5.4', q:"`ls -l report.txt` shows `-rw-rw----+`. What does the `+` tell you?",
+    c:["An ACL adds rules; see them with `getfacl`", "It's immutable; see that with `lsattr`", "It has more than one hard link to its data", "It's encrypted, and only its owner can read it"],
+    x:"An ACL can grant or limit access beyond the usual owner, group and other. If access doesn't match the mode bits, look for that plus sign." },
+  { id:'534', o:'5.4', q:"An old client can't connect after you hardened a web server. The error is \"no shared cipher\". What happened?",
+    c:["The two sides have no cipher in common", "The web server's certificate has expired", "The client's IP address has been blocked", "The client's clock is wrong by several hours"],
+    x:"The hardened server dropped old ciphers or TLS versions that the client depends on. Update the client if you can; bringing back weak ciphers undoes the hardening." },
+  { id:'535', o:'5.4', q:"A port scan shows port 23 open on a server. Why does it matter?",
+    c:["Telnet sends logins in plain text; replace it with SSH","SMTP allows spam; replace it with IMAP","DNS leaks names; replace it with NTP","HTTPS is out of date; replace it with HTTP"],
+    x:"Anyone on the path can read a Telnet session, including the password. Find the owner with `ss -tlnp`, then stop and disable the service." },
+  { id:'536', o:'5.4', q:"A user is locked out after too many bad passwords on a RHEL 9 server. Which command clears the failed count?",
+    c:["`faillock --user pat --reset`","`passwd -d pat`","`lastlog -C -u pat`","`usermod -L pat`"],
+    x:"RHEL 8 and later use `faillock`. Older systems used `pam_tally2`, which the exam objectives still mention. `passwd -d` would remove the password altogether." },
+
+  { id:'541', o:'5.5', q:"A 4-core server has a load average of 16, but its CPUs are mostly idle and I/O wait is high. What is the bottleneck?",
+    c:["Storage: processes are waiting on disk","CPU: there are too few cores","DNS: lookups are slow","Memory: the cache is too large"],
+    x:"Linux load average also counts processes in uninterruptible I/O wait (state D). Use `iostat -x` or `iotop` to find the busy disk and process.",
+    s:"Solaris load average counts only runnable threads, so a high number there points to CPU. On Linux it may be disk." },
+  { id:'542', o:'5.5', q:"A database process vanished overnight. Which command helps confirm that the kernel killed it for lack of memory?",
+    c:["`journalctl -k | grep -i oom`","`crontab -l`","`last reboot`","`lsmod | grep oom`"],
+    x:"The out-of-memory killer logs what it killed and why. Then look for a memory leak, a limit that's too low, or simply too little RAM." },
+  { id:'543', o:'5.5', q:"In `vmstat 2` output, `si` and `so` stay well above zero. What does that show?",
+    c:["The system is short of memory and actively swapping", "The network card is dropping incoming packets", "The CPU is switching between too many tasks", "The disk is almost out of free space"],
+    x:"`si` and `so` are memory swapped in and out. Constant activity slows everything down. A little swap in use with no ongoing movement is usually harmless." },
+  { id:'544', o:'5.5', q:"`free -h` shows little \"free\" memory but plenty \"available\". What should you do?",
+    c:["Nothing: Linux is using spare memory as cache", "Add more RAM before programs start to fail", "Reboot the server regularly to clear its memory", "Turn off swap so that more memory becomes free"],
+    x:"Linux caches files in unused RAM and gives it back when programs need it. \"Available\" is the figure to watch." },
+  { id:'545', o:'5.5', q:"An application is slow for no obvious reason. Which tool shows the system calls it is making right now?",
+    c:["`strace -p PID`","`pstree PID`","`nice PID`","`lscpu -p PID`"],
+    x:"`strace` attaches to a process and shows calls that hang or fail, such as a repeated failed open or a network wait. It slows the target, so use it briefly in production.",
+    s:"This is the Linux `truss`." },
+  { id:'546', o:'5.5', q:"SSH takes 30 seconds to show a password prompt, then works normally. What is a common cause?",
+    c:["The server's reverse DNS lookup is timing out", "The user's account has reached its password age limit", "The server's SSH port isn't open in the firewall", "The user's home directory is on a full filesystem"],
+    x:"If sshd is set to look up client names, a broken resolver makes it wait. Fix DNS, or set `UseDNS no` in `sshd_config`, which is the default in current OpenSSH. GSSAPI authentication can cause a similar delay." },
+  { id:'547', o:'5.5', q:"Which tool measures the maximum throughput between two of your own servers?",
+    c:["`iperf3`","`traceroute`","`nslookup`","`fio`"],
+    x:"Run `iperf3 -s` on one server and `iperf3 -c server` on the other. `fio` does the same kind of test for disks, and `mtr` is better for finding loss along a path." },
+];
+
+// ── Exam outline (weights from CompTIA's XK0-006 objectives) ──────────────────
+const DOMAINS = [
+  { n:'1', name:'System management', w:23 },
+  { n:'2', name:'Services and users', w:20 },
+  { n:'3', name:'Security', w:18 },
+  { n:'4', name:'Automation and scripting', w:17 },
+  { n:'5', name:'Troubleshooting', w:22 },
+];
+const TOPICS = {
+  '1.1':'Linux basics and boot', '1.2':'Devices and kernel modules', '1.3':'Storage', '1.4':'Network configuration',
+  '1.5':'Shell operations', '1.6':'Backup and restore', '1.7':'Virtualization',
+  '2.1':'Files and directories', '2.2':'Local accounts', '2.3':'Processes and jobs', '2.4':'Software', '2.5':'systemd', '2.6':'Containers',
+  '3.1':'Authentication and logging', '3.2':'Firewalls', '3.3':'OS hardening', '3.4':'Account hardening', '3.5':'Cryptography', '3.6':'Compliance and audit',
+  '4.1':'Automation tools', '4.2':'Shell scripts', '4.3':'Python basics', '4.4':'Git', '4.5':'Responsible AI use',
+  '5.1':'Monitoring', '5.2':'Hardware, storage and OS problems', '5.3':'Network problems', '5.4':'Security problems', '5.5':'Performance problems',
+};
+const BY = Object.fromEntries(Q.map(q => [q.id, q]));
+const ABCD = 'ABCD';
+const app = document.getElementById('app');
+
+// ── Saved state (this browser only) ───────────────────────────────────────────
+// q: { id: [times seen, times right, right in a row, last seen] }
+// sess: the set in progress. exams: past practice exams.
+const KEY = 'linux-plus-v1';
+let S = { q:{}, sess:null, exams:[] };
+try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+if (S.sess && !S.sess.ids.every(id => BY[id])) S.sess = null;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const fmt = t => esc(t).replace(/`([^`]+)`/g, '<code>$1</code>');
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const seen = q => S.q[q.id];
+const missed = q => seen(q) && seen(q)[2] === 0;           // last answer was wrong
+const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+
+function stats(list) {
+  const s = list.filter(seen);
+  return { total: list.length, seen: s.length, right: s.filter(q => !missed(q)).length };
+}
+
+// ── Choosing questions ────────────────────────────────────────────────────────
+// Missed questions and weak topics come up most, then unseen ones.
+// Questions answered right several times in a row fade out.
+function weight(q, now) {
+  const r = seen(q), t = stats(Q.filter(x => x.o === q.o));
+  let w = !r ? 3 : r[2] === 0 ? 8 : 2 / 2 ** r[2];
+  if (t.seen) w *= 1 + 2 * (1 - t.right / t.seen);
+  if (r && now - r[3] < 10 * 60e3) w *= 0.15;               // asked in the last 10 minutes
+  return w;
+}
+function pick(list, n) {
+  const now = Date.now(), pool = list.map(q => ({ q, k: Math.random() ** (1 / weight(q, now)) }));
+  return pool.sort((a, b) => b.k - a.k).slice(0, n).map(p => p.q);
+}
+function examSet(n) {
+  const want = DOMAINS.map(d => ({ d, x: n * d.w / 100 })).map(o => ({ ...o, k: Math.floor(o.x) }));
+  let left = n - want.reduce((s, o) => s + o.k, 0);
+  [...want].sort((a, b) => (b.x - b.k) - (a.x - a.k)).slice(0, left).forEach(o => o.k++);
+  return shuffle(want.flatMap(o => shuffle(Q.filter(q => q.o[0] === o.d.n)).slice(0, o.k)));
+}
+function start(qs, exam) {
+  S.sess = { ids: qs.map(q => q.id), ord: qs.map(() => shuffle([0, 1, 2, 3])), ans: qs.map(() => null), flag: [], i: 0, end: exam ? Date.now() + qs.length * 60e3 : 0 };
+  save(); show('quiz');
+}
+function record(q, ok) {
+  const r = S.q[q.id] || [0, 0, 0, 0];
+  S.q[q.id] = [r[0] + 1, r[1] + (ok ? 1 : 0), ok ? r[2] + 1 : 0, Date.now()];
+}
+
+// ── Screens ───────────────────────────────────────────────────────────────────
+let view = 'home', done = null, sure = false;
+function show(v) { view = v; sure = false; draw(); scrollTo(0, 0); }
+
+function home() {
+  const all = stats(Q), miss = Q.filter(missed).length, s = S.sess;
+  const weak = Object.keys(TOPICS).map(o => ({ o, ...stats(Q.filter(q => q.o === o)) }))
+    .filter(t => t.right < t.seen).sort((a, b) => a.right / a.seen - b.right / b.seen || b.seen - a.seen).slice(0, 3);
+  return `<h1>Linux+ practice</h1>
+  <p class="dim" style="margin-top:6px">For exam XK0-006. ${all.seen ? `You've tried ${all.seen} of ${all.total} questions and know ${all.right}.` : `${all.total} questions, each with an explanation.`}</p>
+  <div class="hero">
+    ${s ? `<button class="btn main" data-a="resume">Continue ${s.end ? 'practice exam' : 'your set'} (${s.ans.filter(a => a !== null).length} of ${s.ids.length} done)</button>` : ''}
+    <button class="btn ${s ? '' : 'main'}" data-a="smart">Practice 10 questions</button>
+    <button class="btn" data-a="missed" ${miss ? '' : 'disabled'}>${miss ? `Retry missed questions (${miss})` : 'No missed questions to retry'}</button>
+  </div>
+  ${weak.length ? `<h2>Work on these next</h2>${weak.map(t => `<button class="dom" data-a="topic" data-v="${t.o}"><span>${TOPICS[t.o]}</span><small>${t.seen - t.right} to retry, ${t.right} known</small></button>`).join('')}` : ''}
+  <h2>Practice one domain</h2>
+  ${DOMAINS.map(d => { const t = stats(Q.filter(q => q.o[0] === d.n)); return `<button class="dom" data-a="domain" data-v="${d.n}"><span>${d.name}<small>${d.w}% of exam</small></span><i class="bar"><i style="width:${pct(t.right, t.total)}%"></i></i><small>${t.right} of ${t.total} known${t.seen > t.right ? `, ${t.seen - t.right} to retry` : ''}</small></button>`; }).join('')}
+  <h2>Take a timed practice exam</h2>
+  <p class="dim" style="margin-bottom:10px">Same mix of domains as the real exam. Answers are shown at the end.</p>
+  <div class="row"><button class="btn" data-a="exam" data-v="30">30 questions<br>30 minutes</button><button class="btn" data-a="exam" data-v="90">90 questions<br>90 minutes</button></div>
+  ${S.exams.length ? `<p class="dim" style="margin-top:10px">Recent scores: ${S.exams.slice(-5).reverse().map(e => `${pct(e[1], e[2])}% (${e[2]} questions, ${new Date(e[0]).toLocaleDateString()})`).join('; ')}</p>` : ''}
+  <h2>Theme</h2>
+  <div class="row">${['light', 'navy', 'dark'].map(t => `<button class="btn ${look() === t ? 'main' : ''}" style="flex-basis:80px" data-a="theme" data-v="${t}" aria-pressed="${look() === t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div>
+  <h2>About</h2>
+  <p class="dim">Progress is saved in this browser only. The real exam also has hands-on tasks, which this quiz doesn't cover. These are original study questions, not real exam questions, and this quiz isn't affiliated with CompTIA.</p>
+  <p style="margin-top:8px"><button class="quiet" style="padding:0" data-a="reset">${sure ? 'Tap again to erase all progress' : 'Reset progress'}</button></p>`;
+}
+
+function choices(q, ord, a, reveal) {
+  return ord.map((c, k) => {
+    const cls = reveal ? (c === 0 ? 'ok' : c === a ? 'no' : '') : c === a ? 'on' : '';
+    const mark = reveal && c === 0 ? '✓' : reveal && c === a ? '✗' : ABCD[k];
+    return `<button class="c ${cls}" data-a="answer" data-v="${c}" ${reveal ? 'disabled' : ''}><b>${mark}</b><span>${fmt(q.c[c])}</span></button>`;
+  }).join('');
+}
+const why = q => `<p>${fmt(q.x)}</p>${q.s ? `<p><strong>If you know Solaris:</strong> ${fmt(q.s)}</p>` : ''}`;
+
+function quiz() {
+  const s = S.sess, q = BY[s.ids[s.i]], a = s.ans[s.i], n = s.ids.length, last = s.i === n - 1, reveal = !s.end && a !== null;
+  return `<div class="top"><button class="quiet" data-a="home">Home</button><i class="bar"><i style="width:${pct(s.i + 1, n)}%"></i></i><b>${s.i + 1} / ${n}</b>${s.end ? '<b id="clock"></b>' : ''}</div>
+  <p class="dim" style="margin-top:14px">${TOPICS[q.o]}</p>
+  <h1 class="q" style="letter-spacing:0">${fmt(q.q)}</h1>
+  ${choices(q, s.ord[s.i], a, reveal)}
+  <div aria-live="polite">${reveal ? `<div class="why" id="why"><p class="${a === 0 ? 'good' : 'bad'}">${a === 0 ? 'Correct' : 'Not quite'}</p>${why(q)}</div>` : ''}</div>
+  ${s.end ? `<div class="foot"><button class="btn" data-a="go" data-v="${s.i - 1}" ${s.i ? '' : 'disabled'}>Back</button><button class="btn" data-a="flag" aria-pressed="${s.flag.includes(s.i)}">${s.flag.includes(s.i) ? 'Flagged' : 'Flag'}</button><button class="btn main" data-a="${last ? 'review' : 'go'}" data-v="${s.i + 1}">${last ? 'Review' : 'Next'}</button></div>
+    <p style="text-align:center"><button class="quiet" data-a="review">See all questions or finish</button></p>`
+  : reveal ? `<div class="foot"><button class="btn main" data-a="${last ? 'finish' : 'go'}" data-v="${s.i + 1}">${last ? 'See results' : 'Next question'}</button></div>` : ''}`;
+}
+
+function review() {
+  const s = S.sess, open = s.ans.filter(a => a === null).length;
+  return `<div class="top"><button class="quiet" data-a="resume">Back to questions</button><span style="flex:1"></span><b id="clock"></b></div>
+  <h1 style="margin:14px 0 6px">Review your answers</h1>
+  <p>${open ? `${open} not answered yet. ` : 'Every question is answered. '}${s.flag.length ? `${s.flag.length} flagged, shown in red. ` : ''}Shaded numbers are answered.</p>
+  <div class="grid" style="margin:16px 0">${s.ids.map((_, i) => `<button class="${s.ans[i] !== null ? 'done' : ''} ${s.flag.includes(i) ? 'flag' : ''}" data-a="go" data-v="${i}">${i + 1}</button>`).join('')}</div>
+  <button class="btn main wide" data-a="finish">${sure ? `Tap again to finish with ${open} unanswered` : 'Finish exam'}</button>`;
+}
+
+function results() {
+  const s = done, n = s.ids.length, qs = s.ids.map((id, i) => ({ q: BY[id], a: s.ans[i] })), right = qs.filter(r => r.a === 0).length, wrong = qs.filter(r => r.a !== 0);
+  const item = r => `<details><summary>${fmt(r.q.q)}</summary><div><p><span class="good">Answer:</span> ${fmt(r.q.c[0])}</p>${r.a === 0 ? '' : `<p><span class="bad">${r.a === null ? 'Not answered' : 'You picked:'}</span> ${r.a === null ? '' : fmt(r.q.c[r.a])}</p>`}${why(r.q)}</div></details>`;
+  return `<p class="big">${right} of ${n}</p>
+  <p>${s.end ? `That's ${pct(right, n)}%. CompTIA passes at 720 on a 100 to 900 scale, which doesn't convert to a percentage. Aim for 85% or more here before you book.` : wrong.length ? 'Missed questions will come back sooner.' : 'A clean set. Nice work.'}</p>
+  ${s.end ? `<h2>By domain</h2>${DOMAINS.map(d => { const l = qs.filter(r => r.q.o[0] === d.n), k = l.filter(r => r.a === 0).length; return `<div style="margin-bottom:12px"><span style="display:flex;justify-content:space-between;gap:12px"><strong>${d.name}</strong><span>${k} of ${l.length}</span></span><i class="bar"><i style="width:${pct(k, l.length)}%"></i></i></div>`; }).join('')}` : ''}
+  ${wrong.length ? `<h2>Go over these</h2>${wrong.map(item).join('')}` : ''}
+  <div class="foot"><button class="btn" data-a="home">Home</button><button class="btn main" data-a="smart">10 more</button></div>`;
+}
+
+function draw() {
+  app.innerHTML = { home, quiz, review, results }[view]();
+  tick();
+}
+
+// ── Actions ───────────────────────────────────────────────────────────────────
+function finish() {
+  const s = S.sess;
+  if (s.end) {                                              // practice sets are recorded as you go
+    s.ids.forEach((id, i) => { if (s.ans[i] !== null) record(BY[id], s.ans[i] === 0); });
+    S.exams = [...S.exams, [Date.now(), s.ans.filter(a => a === 0).length, s.ids.length]].slice(-20);
+  }
+  done = s; S.sess = null; save(); show('results');
+}
+const act = {
+  home: () => show('home'),
+  resume: () => show('quiz'),
+  smart: () => start(pick(Q, 10)),
+  missed: () => start(shuffle(Q.filter(missed)).slice(0, 10)),
+  topic: v => start(pick(Q.filter(q => q.o === v), 10)),
+  domain: v => start(pick(Q.filter(q => q.o[0] === v), 10)),
+  exam: v => start(examSet(+v), true),
+  answer(v) {
+    const s = S.sess;
+    if (!s.end && s.ans[s.i] !== null) return;
+    s.ans[s.i] = +v;
+    if (!s.end) record(BY[s.ids[s.i]], +v === 0);
+    save(); draw();
+    const w = document.getElementById('why');
+    if (w) { w.scrollIntoView({ block: 'nearest' }); app.querySelector('.foot .main').focus({ preventScroll: true }); }
+    else app.querySelector('.c.on').focus({ preventScroll: true });
+  },
+  go: v => { S.sess.i = +v; save(); show('quiz'); },
+  flag() { const s = S.sess; s.flag = s.flag.includes(s.i) ? s.flag.filter(i => i !== s.i) : [...s.flag, s.i]; save(); draw(); },
+  review: () => show('review'),
+  finish() { if (S.sess.end && !sure && S.sess.ans.includes(null)) { sure = true; draw(); } else finish(); },
+  theme(v) { try { localStorage.setItem('quiz-theme', v); } catch (e) {} chosen = v; paint(); draw(); },
+  reset() { if (!sure) { sure = true; draw(); return; } S = { q:{}, sess:null, exams:[] }; save(); show('home'); },
+};
+app.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) act[b.dataset.a](b.dataset.v); });
+addEventListener('keydown', e => {                          // 1-4 or A-D to answer on a computer
+  if (view !== 'quiz' || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.length === 1 ? Math.max('1234'.indexOf(e.key), 'abcd'.indexOf(e.key.toLowerCase())) : -1;
+  if (k >= 0) act.answer(S.sess.ord[S.sess.i][k]);
+});
+
+// ── Exam clock ────────────────────────────────────────────────────────────────
+function tick() {
+  const s = S.sess;
+  if (!s || !s.end || (view !== 'quiz' && view !== 'review')) return;
+  const left = Math.ceil((s.end - Date.now()) / 1000);
+  if (left <= 0) return finish();
+  document.getElementById('clock').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+}
+setInterval(tick, 1000);
+
+// ── Theme (shared with linux-quiz.html; follows the device until you choose) ──
+let chosen = null;
+try { chosen = localStorage.getItem('quiz-theme'); } catch (e) {}
+const night = matchMedia('(prefers-color-scheme: dark)'), root = document.documentElement;
+function look() { return chosen || ((root.dataset.theme || (night.matches ? 'dark' : 'light')) === 'dark' ? 'dark' : 'light'); }
+function paint() { root.dataset.look = look(); }
+const repaint = () => { paint(); if (view === 'home') draw(); };
+night.addEventListener('change', repaint);
+new MutationObserver(repaint).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+paint();
+draw();
+}
+</script>
+</body>
+</html>

@@ -346,6 +346,32 @@
   }
   .export-btn:hover:not(:disabled) { background: #d97706; }
   .export-btn:disabled { opacity: 0.35; cursor: default; }
+
+  /* ── Phones ── */
+  @media (max-width: 640px) {
+    body { padding: 12px; }
+    .title-row { margin-bottom: 10px; }
+    .layout { flex-direction: column; align-items: stretch; }
+    .sidebar { display: contents; }
+    .sidebar > * { order: 2; }
+    .sidebar > .score-box { order: 0; padding: 4px 14px; }
+    .sidebar > .progress-bar-track { order: 0; margin: -6px 0; }
+    .card { order: 1; flex: none; padding: 16px; }
+    .top-bar { margin: -16px -16px 14px; }
+    .cat-toggle { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px 12px; padding: 0 16px 4px; }
+    .cat-btn, .win-btn, .theme-btn { flex-shrink: 0; min-height: 44px; padding: 0 14px; font-size: 0.8rem; letter-spacing: 0.02em; }
+    .theme-switcher { margin-left: 0; width: 100%; }
+    .theme-btn { flex: 1; }
+    .star-btn { min-width: 44px; min-height: 44px; font-size: 1.5rem; }
+    .question-text { font-size: 1.15rem; }
+    .choice-btn { font-size: 1rem; min-height: 52px; }
+    .choice-btn > span:last-child, .question-text { min-width: 0; overflow-wrap: anywhere; }
+    .q-dot { width: 44px; height: 44px; font-size: 0.85rem; }
+    .export-btn { min-height: 44px; font-size: 0.8rem; }
+    .review-q, .review-ans { font-size: 0.95rem; }
+    .set-summary { position: fixed; border-radius: 0; padding: 16px; }
+    .next-set-btn { min-height: 48px; font-size: 1rem; }
+  }
 </style>
 <script>try{var _t=localStorage.getItem('quiz-theme');if(_t&&_t!=='light')document.documentElement.setAttribute('data-theme',_t==='dark'?'dracula':_t);}catch(e){}</script>
 </head>
