@@ -83,7 +83,7 @@ The cards use single-answer prompts and explanations from the quiz. After editin
 - **Practice 10 questions:** shows new questions first, favors weak topics, and adds up to two you missed at least 12 hours before. Questions you know return once nothing new is left
 - **Read the output, find the cause:** real-looking command output to diagnose. After you answer, the part that gives it away is highlighted
 - **What would you do?:** workplace situations where you choose the best next step
-- **Study guides:** directories and devices, mounting and NFS, the kernel with initramfs and GRUB, the `ip` command, RAID with mdadm, LVM, boot and recovery, and packages. Each has a short read, drills that put the steps in order, questions from easy to hard, flashcards and sometimes a lab
+- **Study guides:** directories and devices, mounting and NFS, the kernel with initramfs and GRUB, the `ip` command, redirection and pipes, RAID with mdadm, LVM, boot and recovery, and packages. Each has a short read, drills that put the steps in order, questions from easy to hard, flashcards and sometimes a lab
 - **Memory tricks:** in the explanations where one helps
 - **Exam-style scenarios:** longer questions, some with command output to read or two answers to choose
 - **Practice one domain or objective:** every question names its exam objective, and you can see how many you know in each
