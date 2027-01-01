@@ -2032,6 +2032,28 @@ const Q = [
     e:"$ grep ' /boot ' /etc/fstab\nUUID=AB12 /boot ext4 defaults 0 2\n$ findmnt -T /boot -o TARGET,SOURCE\nTARGET SOURCE\n/      /dev/vda2",
     c:["The boot partition is not mounted","The boot partition has no free inodes","The bootloader selected an older kernel","The root account has a full home directory"],
     x:"The active mount serving `/boot` is `/`. Files written there consume root space. Inspect the underlying files before mounting the separate partition because mounting it will hide them." },
+
+  // PAM failure tracking and account lockouts
+  { id:'pam-1', o:'5.4', q:"On a host using pam_faillock, which command displays only the failed authentication records for alex while preserving the tally?",
+    c:["faillock --user alex","faillock --user alex --reset","lastb alex","passwd -S alex"],
+    x:"Without --reset, faillock reads the tally. lastb reads a separate login history, and passwd -S reports password status." },
+  { id:'pam-2', o:'3.4', q:"Under this pam_faillock policy for an ordinary local account, how long is the failure counting window and how long does a resulting lock last, in that order?",
+    e:"/etc/security/faillock.conf\ndeny = 4\nfail_interval = 300\nunlock_time = 900",
+    c:["5 minutes and 15 minutes","15 minutes and 5 minutes","4 minutes and 15 minutes","5 minutes and 4 minutes"],
+    x:"fail_interval and unlock_time are in seconds. The first sets the counting window and the second sets the lock duration. deny is a failure count." },
+  { id:'pam-3', o:'3.1', q:"A PAM authentication stack uses pam_faillock.so only in its auth phase. Which argument clears prior failures after a successful authentication for an unlocked account?",
+    c:["authsucc","preauth","authfail","silent"],
+    x:"authsucc clears the tally after success so unrelated failures do not accumulate. preauth checks the lock and authfail records a failed authentication. silent controls messages." },
+  { id:'pam-4', o:'5.4', q:"A server uses pam_faillock. Its tally directory is /run/faillock on a tmpfs mount. Why did the failure records disappear after a reboot?",
+    c:["The tally was on volatile storage","The journal rotated its audit files","PAM reset every password at boot","The failure window expired at boot"],
+    x:"A tmpfs loses its contents across boots. The location of the tally files determines whether they persist. Journal retention is independent." },
+  { id:'pam-5', o:'3.4', q:"SSSD supplies directory accounts and a central server enforces their lockout policy. Which faillock.conf setting limits pam_faillock tracking to accounts in /etc/passwd?",
+    c:["local_users_only","even_deny_root","audit","silent"],
+    x:"local_users_only avoids maintaining a second local failure tally for directory users. The other settings concern root lockout, logging or messages." },
+  { id:'pam-6', o:'5.4', q:"A locked local user still cannot sign in after a day. The pam_faillock tally persists, the host has stayed online and no one has reset it. What does the zero in this policy mean?",
+    e:"deny = 5\nfail_interval = 600\nunlock_time = 0",
+    c:["The lock has no automatic timeout","The failure counter is disabled","The lock lasts for one counting window","The next correct password clears the lock"],
+    x:"unlock_time = 0 disables timed unlocking. An administrator can clear the tally after verifying the user. The counting window does not set the lock duration." },
 ];
 
 // ── Hands-on labs ─────────────────────────────────────────────────────────────
