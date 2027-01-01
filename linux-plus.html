@@ -2192,8 +2192,9 @@ function home() {
   ${DOMAINS.map(d => { const t = stats(Q.filter(q => q.o[0] === d.n)); return `<button class="dom" data-a="domain" data-v="${d.n}"><span>${d.name}<small>${d.w}% of exam</small></span><i class="bar"><i style="width:${pct(t.right, t.total)}%"></i></i><small>${t.right} of ${t.total} known${t.seen > t.right ? `, ${t.seen - t.right} to retry` : ''}</small></button>`; }).join('')}
   <button class="btn wide" data-a="objectives">All 29 exam objectives</button>
   <h2>Hands-on labs</h2>
-  <p class="dim" style="margin-bottom:10px">The real exam includes tasks to perform. Practice them in a throwaway virtual machine. ${S.labs.length} of ${LABS.length} done.</p>
-  <button class="btn wide" data-a="labs">Open the labs</button>
+  <p class="dim" style="margin-bottom:10px">Practice in a simulated terminal here, or use a throwaway virtual machine for the full exercises. ${S.labs.length} of ${LABS.length} VM labs done.</p>
+  <a class="btn wide" style="display:block;text-align:center;text-decoration:none;color:var(--accent)" href="linux-plus-labs.html">Troubleshooting simulator · 5 incidents →</a>
+  <button class="btn wide" data-a="labs">Open the 12 VM labs</button>
   <h2>Take a timed practice exam</h2>
   <p class="dim" style="margin-bottom:10px">Same mix of domains as the real exam. Answers are shown at the end. A good target before you book: 85% known in every domain, and 90% on three exams in a row.</p>
   <div class="row"><button class="btn" data-a="exam" data-v="30">30 questions<br>30 minutes</button><button class="btn" data-a="exam" data-v="90">90 questions<br>90 minutes</button></div>
@@ -2217,6 +2218,7 @@ function objectives() {
 function labs() {
   return `<div class="top"><button class="quiet" data-a="home">Home</button></div>
   <h1 style="margin:14px 0 6px">Hands-on labs</h1>
+    <p><a style="color:var(--accent)" href="linux-plus-labs.html">Try the offline troubleshooting simulator →</a></p>
   <p style="margin-bottom:14px">Use a throwaway virtual machine with a snapshot, never a server you care about. Try each task before you open the solution. The check commands show whether it worked.</p>
   ${LABS.map(l => `<details id="${l.id}"><summary class="${S.labs.includes(l.id) ? 'done' : ''}">${l.t}${l.tested ? '' : ' <small class="tag">Untested</small>'}</summary><div>
     <p class="dim">Objectives ${l.o}. You need: ${fmt(l.need)}</p>

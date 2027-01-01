@@ -1,12 +1,13 @@
 # Linux Quiz
 
-Browser-based learning tools for ITSC 1301 and ITSC 2325 students. Four HTML files, no installation required.
+Browser-based learning tools for ITSC 1301 and ITSC 2325 students. Five HTML files, no installation required.
 
 | File | What it is |
 |---|---|
 | `linux-quiz.html` | Multiple-choice quiz — 248 questions across 7 categories |
 | `linux-plus.html` | CompTIA Linux+ (XK0-006) practice: 576 questions with explanations and 12 hands-on labs, made for phones |
 | `linux-plus-flashcards.html` | Offline Linux+ recall practice covering all 29 objectives, with spaced reviews and saved cards |
+| `linux-plus-labs.html` | Five interactive troubleshooting incidents with a simulated terminal and automatic checks |
 | `terminal-invaders.html` | Arcade game — type Linux commands to destroy invaders |
 
 ## Getting started
@@ -48,6 +49,14 @@ Answer 10 questions per set, then review your results and start the next set. Us
 - Phone layout on narrow screens
 
 ---
+
+## Linux+ troubleshooting simulator
+
+Open `linux-plus-labs.html` or follow the troubleshooting link under Hands-on labs in the Linux+ quiz. Restore a web service, fix directory permissions, reclaim disk space, diagnose stale name resolution and correct a backup timer.
+
+Type `help` or tap the command list to see the supported commands. Choose a command, press Run and observe how the host changes. **Check fix** evaluates each goal against the simulated state. Use the two hints if you get stuck. Restart resets just the selected incident.
+
+The exercises are original and inspired by [SadServers](https://sadservers.com/scenarios). They run offline, use simplified command output and never invoke a real shell. The simulator only accepts its listed commands and selected aliases. Progress stays in this browser separately from the quiz and VM labs. For real Linux practice, try the hosted scenarios or the 12 VM labs.
 
 ## Linux+ flashcards
 
