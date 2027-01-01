@@ -5,7 +5,7 @@ Browser-based learning tools for ITSC 1301 and ITSC 2325 students. Five HTML fil
 | File | What it is |
 |---|---|
 | `linux-quiz.html` | Multiple-choice quiz — 248 questions across 7 categories |
-| `linux-plus.html` | CompTIA Linux+ (XK0-006) practice: 1162 questions with explanations, study guides and 13 hands-on labs, made for phones |
+| `linux-plus.html` | CompTIA Linux+ (XK0-006) practice: 1245 questions with explanations, study guides and 13 hands-on labs, made for phones |
 | `linux-plus-flashcards.html` | Offline Linux+ recall practice covering all 29 objectives, with spaced reviews and saved cards |
 | `linux-plus-labs.html` | Five interactive troubleshooting incidents with a simulated terminal and automatic checks |
 | `terminal-invaders.html` | Arcade game — type Linux commands to destroy invaders |
@@ -54,6 +54,19 @@ Answer 10 questions per set, then review your results and start the next set. Us
 
 Choose **Focused drills** on the Linux+ home page for Bash redirection (24 questions), `find` (18) and `/proc` (18). Each topic has Basics, Intermediate and Challenge sets. Predict the result before choosing an answer. At the end, retry missed questions, repeat the level or advance. The same topics are available in the flashcard filter.
 
+## Administration study guides
+
+Each guide includes a comparison table, an ordering exercise, practice questions and a link to its flashcards. For a shorter session, expand a topic in **Focused drills** and pick a level.
+
+| Study guide | New questions by drill |
+|---|---|
+| Graphical Linux | Graphical Linux (12) |
+| Centralized authentication | Centralized authentication (15) |
+| Logging and monitoring | Syslog and rsyslog (10), monitoring and webhooks (8), file integrity and compliance (10) |
+| Infrastructure automation | OpenTofu (8), Puppet (8), Python for administrators (12) |
+
+The automation guide also reviews four existing Ansible and Kubernetes questions.
+
 ## Firewall drills
 
 Objective 3.2 has 54 dedicated practice questions across UFW (12), iptables (12), firewalld (10), nftables (10) and NAT and Netfilter (10). Use the three levels on the quiz home page or the topic filters in flashcards.
@@ -83,7 +96,7 @@ The cards use single-answer prompts and explanations from the quiz. After editin
 - **Practice 10 questions:** shows new questions first, favors weak topics, and adds up to two you missed at least 12 hours before. Questions you know return once nothing new is left
 - **Read the output, find the cause:** real-looking command output to diagnose. After you answer, the part that gives it away is highlighted
 - **What would you do?:** workplace situations where you choose the best next step
-- **Study guides:** directories and devices, mounting and NFS, the kernel with initramfs and GRUB, the `ip` command, redirection and pipes, RAID with mdadm, LVM, boot and recovery, and packages. Each has a short read, drills that put the steps in order, questions from easy to hard, flashcards and sometimes a lab
+- **Study guides:** the four administration guides above, directories and devices, mounting and NFS, the kernel with initramfs and GRUB, the `ip` command, redirection and pipes, RAID with mdadm, LVM, boot and recovery, and packages. Each has a short read, drills that put the steps in order, questions from easy to hard, flashcards and sometimes a lab
 - **Memory tricks:** in the explanations where one helps
 - **Exam-style scenarios:** longer questions, some with command output to read or two answers to choose
 - **Practice one domain or objective:** every question names its exam objective, and you can see how many you know in each
@@ -99,7 +112,7 @@ Numbers follow CompTIA's published XK0-006 outline. Topic names are shortened.
 
 | Objective | Topic | Questions |
 |---|---|---|
-| 1.1 | Linux basics and boot | 53 |
+| 1.1 | Linux basics and boot | 64 |
 | 1.2 | Devices and kernel modules | 43 |
 | 1.3 | Storage | 115 |
 | 1.4 | Network configuration | 42 |
@@ -110,26 +123,28 @@ Numbers follow CompTIA's published XK0-006 outline. Topic names are shortened.
 | 2.2 | Local accounts | 36 |
 | 2.3 | Processes and jobs | 38 |
 | 2.4 | Software | 43 |
-| 2.5 | systemd | 34 |
+| 2.5 | systemd | 35 |
 | 2.6 | Containers | 27 |
-| 3.1 | Authentication and logging | 25 |
+| 3.1 | Authentication and logging | 50 |
 | 3.2 | Firewalls | 76 |
 | 3.3 | OS hardening | 49 |
 | 3.4 | Account hardening | 29 |
 | 3.5 | Cryptography | 25 |
-| 3.6 | Compliance and audit | 29 |
-| 4.1 | Automation tools | 46 |
+| 3.6 | Compliance and audit | 39 |
+| 4.1 | Automation tools | 62 |
 | 4.2 | Shell scripts | 34 |
-| 4.3 | Python basics | 30 |
+| 4.3 | Python basics | 42 |
 | 4.4 | Git | 33 |
 | 4.5 | Responsible AI use | 24 |
-| 5.1 | Monitoring | 28 |
+| 5.1 | Monitoring | 36 |
 | 5.2 | Hardware, storage and OS problems | 60 |
 | 5.3 | Network problems | 32 |
 | 5.4 | Security problems | 26 |
 | 5.5 | Performance problems | 36 |
 
 ### Thanks
+
+The [Kilala comparison](https://www.kilala.nl/index.php?id=2609) suggested topics for the administration guides. Use the [published XK0-006 objectives](https://lecbyo.files.cmp.optimizely.com/download/4ae79a48529711f08baa4a1390fb0d85) for exam scope. References include the [OpenTofu plan guide](https://opentofu.org/docs/cli/commands/plan/), [Puppet glossary](https://help.puppet.com/core/current/content/puppetcore/glossary.htm), [rsyslog filters](https://www.rsyslog.com/doc/configuration/filters.html) and [Wayland FAQ](https://wayland.freedesktop.org/faq.html).
 
 These resources helped identify topics for practice. The questions are written from scratch, and no text was copied.
 
