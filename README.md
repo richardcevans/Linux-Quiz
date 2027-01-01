@@ -5,7 +5,7 @@ Browser-based learning tools for ITSC 1301 and ITSC 2325 students. Three files, 
 | File | What it is |
 |---|---|
 | `linux-quiz.html` | Multiple-choice quiz — 248 questions across 7 categories |
-| `linux-plus.html` | CompTIA Linux+ (XK0-006) practice: 542 questions with explanations and 12 hands-on labs, made for phones |
+| `linux-plus.html` | CompTIA Linux+ (XK0-006) practice: 554 questions with explanations and 12 hands-on labs, made for phones |
 | `terminal-invaders.html` | Arcade game — type Linux commands to destroy invaders |
 
 ## Getting started
@@ -99,8 +99,9 @@ Numbers follow CompTIA's published XK0-006 outline. Topic names are shortened.
 
 ### Thanks
 
-Two public repositories helped to find topics this quiz was missing. The questions are written from scratch, and no text was copied.
+These resources helped identify topics for practice. The questions are written from scratch, and no text was copied.
 
+- [Linux Guide, 14th edition, by Daniele Raffo](https://dr0.ch/linux-guide.pdf) inspired 12 original scenarios covering storage, shell tools, administration, security and troubleshooting.
 - [CompTIA Linux+ notes by ismet55555](https://github.com/ismet55555/CompTIA_Linux_Plus_Notes) (public domain)
 - [Linux+ course files by Tess Sluijter-Stek, Unixerius](https://github.com/unixerius/XK0-006) (CC BY-NC-SA 4.0), with labs, slides and links to free quizzes
 
