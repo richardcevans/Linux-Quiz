@@ -5,7 +5,7 @@ Browser-based learning tools for ITSC 1301 and ITSC 2325 students. Three files, 
 | File | What it is |
 |---|---|
 | `linux-quiz.html` | Multiple-choice quiz — 248 questions across 7 categories |
-| `linux-plus.html` | CompTIA Linux+ (XK0-006) practice: 510 questions with explanations and 12 hands-on labs, made for phones |
+| `linux-plus.html` | CompTIA Linux+ (XK0-006) practice: 542 questions with explanations and 12 hands-on labs, made for phones |
 | `terminal-invaders.html` | Arcade game — type Linux commands to destroy invaders |
 
 ## Getting started
@@ -67,24 +67,24 @@ Numbers follow CompTIA's published XK0-006 outline. Topic names are shortened.
 
 | Objective | Topic | Questions |
 |---|---|---|
-| 1.1 | Linux basics and boot | 14 |
+| 1.1 | Linux basics and boot | 15 |
 | 1.2 | Devices and kernel modules | 17 |
-| 1.3 | Storage | 19 |
+| 1.3 | Storage | 30 |
 | 1.4 | Network configuration | 17 |
 | 1.5 | Shell operations | 21 |
 | 1.6 | Backup and restore | 15 |
 | 1.7 | Virtualization | 16 |
-| 2.1 | Files and directories | 16 |
-| 2.2 | Local accounts | 17 |
-| 2.3 | Processes and jobs | 18 |
+| 2.1 | Files and directories | 17 |
+| 2.2 | Local accounts | 18 |
+| 2.3 | Processes and jobs | 20 |
 | 2.4 | Software | 19 |
 | 2.5 | systemd | 18 |
 | 2.6 | Containers | 18 |
-| 3.1 | Authentication and logging | 16 |
-| 3.2 | Firewalls | 16 |
-| 3.3 | OS hardening | 25 |
+| 3.1 | Authentication and logging | 20 |
+| 3.2 | Firewalls | 18 |
+| 3.3 | OS hardening | 31 |
 | 3.4 | Account hardening | 14 |
-| 3.5 | Cryptography | 16 |
+| 3.5 | Cryptography | 17 |
 | 3.6 | Compliance and audit | 16 |
 | 4.1 | Automation tools | 21 |
 | 4.2 | Shell scripts | 21 |
@@ -92,10 +92,17 @@ Numbers follow CompTIA's published XK0-006 outline. Topic names are shortened.
 | 4.4 | Git | 16 |
 | 4.5 | Responsible AI use | 10 |
 | 5.1 | Monitoring | 15 |
-| 5.2 | Hardware, storage and OS problems | 23 |
+| 5.2 | Hardware, storage and OS problems | 25 |
 | 5.3 | Network problems | 21 |
 | 5.4 | Security problems | 18 |
-| 5.5 | Performance problems | 23 |
+| 5.5 | Performance problems | 24 |
+
+### Thanks
+
+Two public repositories helped to find topics this quiz was missing. The questions are written from scratch, and no text was copied.
+
+- [CompTIA Linux+ notes by ismet55555](https://github.com/ismet55555/CompTIA_Linux_Plus_Notes) (public domain)
+- [Linux+ course files by Tess Sluijter-Stek, Unixerius](https://github.com/unixerius/XK0-006) (CC BY-NC-SA 4.0), with labs, slides and links to free quizzes
 
 To add a question, copy an entry in the `Q` list. Give it a new `id` and put the right answer first in `c`; the page shuffles the choices. For "choose two", set `n:2` and put both right answers first.
 
