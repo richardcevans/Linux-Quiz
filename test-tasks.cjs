@@ -161,4 +161,7 @@ assert.match(nudge(TYPE.find(q => q.id === 'type-110'), 'chage -e 1 ben', 1), /u
 assert.match(nudge(TYPE.find(q => q.id === 'type-56'), 'usermod -G docker ana', 1), /option is missing/)
 assert.match(nudge(TYPE.find(q => q.id === 'type-56'), 'useradd ana', 2), /starts with `usermod`/)
 assert.match(nudge(TYPE.find(q => q.id === 'type-33'), 'make > "build.log', 1), /quote/)
+// Every box says what it shows, or starts with a prompt
+const Q = require('node:vm').runInNewContext(part('const Q =', 'const GUIDES =') + ';Q', {}, { timeout: 5000 })
+for (const q of Q) if (q.e) assert.ok(q.l || /^\S*[$#] ./.test(q.e), q.id + ' needs a label for its box')
 console.log('All task and command checks passed.')
