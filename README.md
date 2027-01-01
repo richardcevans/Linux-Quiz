@@ -1,12 +1,13 @@
 # Linux Quiz
 
-Browser-based learning tools for ITSC 1301 and ITSC 2325 students. Four HTML files, no installation required.
+Browser-based learning tools for ITSC 1301 and ITSC 2325 students. Five HTML files, no installation required.
 
 | File | What it is |
 |---|---|
 | `linux-quiz.html` | Multiple-choice quiz — 248 questions across 7 categories |
-| `linux-plus.html` | CompTIA Linux+ (XK0-006) practice: 762 questions with explanations and 12 hands-on labs, made for phones |
+| `linux-plus.html` | CompTIA Linux+ (XK0-006) practice: 829 questions with explanations, study guides and 13 hands-on labs, made for phones |
 | `linux-plus-flashcards.html` | Offline Linux+ recall practice covering all 29 objectives, with spaced reviews and saved cards |
+| `linux-plus-labs.html` | Five interactive troubleshooting incidents with a simulated terminal and automatic checks |
 | `terminal-invaders.html` | Arcade game — type Linux commands to destroy invaders |
 
 ## Getting started
@@ -53,6 +54,14 @@ Answer 10 questions per set, then review your results and start the next set. Us
 
 Choose **Focused drills** on the Linux+ home page for Bash redirection (24 questions), `find` (18) and `/proc` (18). Each topic has Basics, Intermediate and Challenge sets. Predict the result before choosing an answer. At the end, retry missed questions, repeat the level or advance. The same topics are available in the flashcard filter.
 
+## Linux+ troubleshooting simulator
+
+Open `linux-plus-labs.html` or follow the troubleshooting link under Hands-on labs in the Linux+ quiz. Restore a web service, fix directory permissions, reclaim disk space, diagnose stale name resolution and correct a backup timer.
+
+Type `help` or tap the command list to see the supported commands. Choose a command, press Run and observe how the host changes. **Check fix** evaluates each goal against the simulated state. Use the two hints if you get stuck. Restart resets just the selected incident.
+
+The exercises are original and inspired by [SadServers](https://sadservers.com/scenarios). They run offline, use simplified command output and never invoke a real shell. The simulator only accepts its listed commands and selected aliases. Progress stays in this browser separately from the quiz and VM labs. For real Linux practice, try the hosted scenarios or the VM labs.
+
 ## Linux+ flashcards
 
 Open `linux-plus-flashcards.html` or choose **Study flashcards** on the Linux+ quiz home screen. Keep both pages in the same folder for two-way navigation. Each page also works by itself.
@@ -68,6 +77,8 @@ The cards use single-answer prompts and explanations from the quiz. After editin
 - **Practice 10 questions:** shows new questions first, favors weak topics, and adds up to two you missed at least 12 hours before. Questions you know return once nothing new is left
 - **Read the output, find the cause:** real-looking command output to diagnose. After you answer, the part that gives it away is highlighted
 - **What would you do?:** workplace situations where you choose the best next step
+- **Study guides:** RAID with mdadm, LVM, boot and recovery, and packages. Each has a short read, drills that put the steps in order, questions from easy to hard, flashcards and mostly a lab
+- **Memory tricks:** in the explanations where one helps
 - **Exam-style scenarios:** longer questions, some with command output to read or two answers to choose
 - **Practice one domain or objective:** every question names its exam objective, and you can see how many you know in each
 - **Hands-on labs:** tasks for a throwaway virtual machine, with check commands and a solution. Labs marked "Untested" haven't been run on a real system yet
@@ -82,23 +93,23 @@ Numbers follow CompTIA's published XK0-006 outline. Topic names are shortened.
 
 | Objective | Topic | Questions |
 |---|---|---|
-| 1.1 | Linux basics and boot | 20 |
+| 1.1 | Linux basics and boot | 26 |
 | 1.2 | Devices and kernel modules | 22 |
-| 1.3 | Storage | 40 |
+| 1.3 | Storage | 69 |
 | 1.4 | Network configuration | 21 |
-| 1.5 | Shell operations | 26 |
+| 1.5 | Shell operations | 51 |
 | 1.6 | Backup and restore | 21 |
 | 1.7 | Virtualization | 19 |
-| 2.1 | Files and directories | 24 |
+| 2.1 | Files and directories | 42 |
 | 2.2 | Local accounts | 24 |
-| 2.3 | Processes and jobs | 25 |
-| 2.4 | Software | 27 |
-| 2.5 | systemd | 25 |
+| 2.3 | Processes and jobs | 34 |
+| 2.4 | Software | 43 |
+| 2.5 | systemd | 29 |
 | 2.6 | Containers | 27 |
-| 3.1 | Authentication and logging | 24 |
+| 3.1 | Authentication and logging | 25 |
 | 3.2 | Firewalls | 21 |
 | 3.3 | OS hardening | 39 |
-| 3.4 | Account hardening | 17 |
+| 3.4 | Account hardening | 19 |
 | 3.5 | Cryptography | 21 |
 | 3.6 | Compliance and audit | 18 |
 | 4.1 | Automation tools | 26 |
@@ -107,10 +118,10 @@ Numbers follow CompTIA's published XK0-006 outline. Topic names are shortened.
 | 4.4 | Git | 21 |
 | 4.5 | Responsible AI use | 12 |
 | 5.1 | Monitoring | 18 |
-| 5.2 | Hardware, storage and OS problems | 36 |
+| 5.2 | Hardware, storage and OS problems | 49 |
 | 5.3 | Network problems | 29 |
-| 5.4 | Security problems | 23 |
-| 5.5 | Performance problems | 32 |
+| 5.4 | Security problems | 26 |
+| 5.5 | Performance problems | 33 |
 
 ### Thanks
 

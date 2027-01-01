@@ -82,6 +82,9 @@
   pre.out { white-space:pre-wrap; overflow-wrap:anywhere; }
   pre.out span { display:inline-block; max-width:100%; padding-left:2ch; text-indent:-2ch; }
   mark { background:var(--tint); color:var(--ink); border-radius:4px; padding:1px 3px; font-weight:700; font-family:Menlo,Consolas,'Roboto Mono',monospace; font-size:.9em; overflow-wrap:anywhere; box-shadow:0 0 0 1px var(--accent); }
+  .trick .key { color:var(--accent); }
+  .scroll { overflow-x:auto; margin:8px 0; } table { border-collapse:collapse; width:100%; font-size:.875rem; } th,td { text-align:left; vertical-align:top; padding:7px 10px 7px 0; border-bottom:1px solid var(--line); color:var(--ink2); } th { color:var(--ink); } td code { padding:0 2px; overflow-wrap:normal; }
+  .read p { margin:8px 0; } .steps { padding-left:26px; } .steps small { display:block; font-size:.875rem; color:var(--dim); }
   pre mark { font-size:inherit; text-indent:0; padding:0; }
   .c.miss { border-color:var(--ok-bdr); border-style:dashed; }
   .tag { font-size:.8125rem; font-weight:600; color:var(--dim); border:1px solid var(--line); border-radius:99px; padding:1px 8px; white-space:nowrap; }
@@ -108,6 +111,9 @@
 //   o   exam objective, q  question, x  explanation, s  optional note for Solaris admins
 //   c   four choices, with the RIGHT ANSWER FIRST (the page shuffles them)
 //   n   set to 2 for "choose two": five choices, with the TWO right answers first
+//   k   the exact text in e that gives the answer away, highlighted afterwards
+//   m   optional memory trick; **bold** marks its letters
+//   w   1 for a "what would you do?" situation
 //   e   optional command output or file shown under the question
 // Text inside `backticks` is shown as code. Everything else is plain text, not HTML.
 const Q = [
@@ -149,10 +155,10 @@ const Q = [
 
   { id:'121', o:'1.3', q:"You grew an LVM logical volume that holds an XFS filesystem mounted at `/data`. `df` still shows the old size. What finishes the job?",
     c:["`xfs_growfs /data`","`resize2fs /data`","`xfs_repair /data`","`partprobe /data`"],
-    x:"Growing the volume doesn't grow the filesystem inside it. XFS uses `xfs_growfs` on the mount point; `resize2fs` is for ext2, ext3 and ext4. `lvextend -r` does both steps at once." },
+    x:"Growing the volume doesn't grow the filesystem inside it. XFS uses `xfs_growfs` on the mount point; `resize2fs` is for ext2, ext3 and ext4. `lvextend -r` does both steps at once.", m:"`lvextend -r`: **r** is for **r**esize the filesystem too." },
   { id:'122', o:'1.3', q:"What is the correct order for building LVM storage on a new disk?",
     c:["`pvcreate`, `vgcreate`, `lvcreate`","`vgcreate`, `pvcreate`, `lvcreate`","`lvcreate`, `vgcreate`, `pvcreate`","`pvcreate`, `lvcreate`, `vgcreate`"],
-    x:"Physical volumes form a volume group, and logical volumes are carved out of the group.",
+    x:"Physical volumes form a volume group, and logical volumes are carved out of the group.", m:"**P**izza is **V**ery **L**ovely: **P**V, **V**G, **L**V. Prepare the dough, make the whole pizza, cut the slices.",
     s:"There is no `zpool`-style single step here. A filesystem still has to be made with `mkfs` and mounted afterwards." },
   { id:'123', o:'1.3', q:"A USB disk is listed in `/etc/fstab`. When it's unplugged, the server drops to emergency mode at boot. Which mount option prevents that?",
     c:["`nofail`","`noexec`","`noatime`","`remount`"],
@@ -163,7 +169,7 @@ const Q = [
     x:"`blkid` prints each block device's UUID and type. `lsblk -f` shows the same details as a tree. UUIDs are safer than names like `/dev/sdb1`, which can change between boots." },
   { id:'125', o:'1.3', q:"You suspect a Linux software RAID 1 array has lost a disk. Where do you look first for its current state?",
     c:["`/proc/mdstat`","`/etc/mtab`","`/proc/mounts`","`/etc/mdadm/uuid`"],
-    x:"`/proc/mdstat` shows each md array and its members. A healthy two-disk mirror shows `[UU]`, while `[U_]` means one is missing. `mdadm --detail /dev/md0` gives more." },
+    x:"`/proc/mdstat` shows each md array and its members. A healthy two-disk mirror shows `[UU]`, while `[U_]` means one is missing. `mdadm --detail /dev/md0` gives more.", m:"`U` is **u**p. `_` is a gap, like a missing tooth." },
 
   { id:'131', o:'1.4', q:"You're changing network settings on a remote Ubuntu server and worry about locking yourself out. Which command rolls back automatically if you don't confirm?",
     c:["`netplan try`","`netplan apply`","`netplan generate`","`netplan status`"],
@@ -184,7 +190,7 @@ const Q = [
 
   { id:'141', o:'1.5', q:"Which command sends both normal output and errors from `build.sh` to `build.log`?",
     c:["`./build.sh > build.log 2>&1`","`./build.sh 2>&1 > build.log`","`./build.sh 2> build.log`","`./build.sh < build.log 2>&1`"],
-    x:"Redirections are handled left to right. In `2>&1 > build.log`, errors are pointed at the terminal before output moves to the file, so they still appear on screen." },
+    x:"Redirections are handled left to right. In `2>&1 > build.log`, errors are pointed at the terminal before output moves to the file, so they still appear on screen.", m:"Read `2>&1` as \"send 2 where 1 goes\". So 1 has to go to the file first." },
   { id:'142', o:'1.5', q:"Which pipeline shows each distinct line of `ips.txt` with how often it appears, most frequent first?",
     c:["`sort ips.txt | uniq -c | sort -rn`","`uniq -c ips.txt | sort -r`","`sort -u ips.txt | wc -l`","`cut -c1 ips.txt | uniq -c`"],
     x:"`uniq` only collapses neighbouring duplicates, so the file must be sorted first. The last `sort -rn` puts the biggest counts on top." },
@@ -201,7 +207,7 @@ const Q = [
 
   { id:'151', o:'1.6', q:"Which command lists what is inside `backup.tar.gz` without extracting it?",
     c:["`tar -tzf backup.tar.gz`","`tar -xzf backup.tar.gz`","`tar -czf backup.tar.gz`","`tar -rf backup.tar.gz`"],
-    x:"`t` lists, `x` extracts and `c` creates. Mixing up `t` and `c` is costly, because `c` overwrites the archive." },
+    x:"`t` lists, `x` extracts and `c` creates. Mixing up `t` and `c` is costly, because `c` overwrites the archive.", m:"`c` is for **c**reate, `x` is for e**x**tract, `t` is for **t**able of contents." },
   { id:'152', o:'1.6', q:"You run `rsync -a --delete /srv/data/ backup:/srv/data/`. What does `--delete` do?",
     c:["Removes destination files that no longer exist in the source", "Removes source files once they have been copied across", "Empties the destination completely before copying anything", "Skips any files that are deleted while the copy is running"],
     x:"`--delete` makes the destination mirror the source. Try it first with `--dry-run`, because a wrong path can wipe good data. `--remove-source-files` is the option that removes source files." },
@@ -246,15 +252,15 @@ const Q = [
     x:"`lsof` lists open files and the processes holding them. `fuser -vm /mnt/data` is another good choice. A shell that has changed into the directory counts too." },
   { id:'205', o:'2.1', q:"Which command creates a symbolic link named `current` that points to `/opt/app-2.4`?",
     c:["`ln -s /opt/app-2.4 current`","`ln -s current /opt/app-2.4`","`ln /opt/app-2.4 current`","`cp -s current /opt/app-2.4`"],
-    x:"The order is target first, then link name, just like `cp source dest`. Without `-s` you'd be asking for a hard link, which isn't allowed for directories." },
+    x:"The order is target first, then link name, just like `cp source dest`. Without `-s` you'd be asking for a hard link, which isn't allowed for directories.", m:"`ln` works like `cp`: what exists comes first, the new name second." },
 
   { id:'211', o:'2.2', q:"`maria` is in the groups `wheel` and `web`. An admin runs `usermod -G docker maria`. Which extra groups does `maria` have now?",
     c:["Only `docker`","`wheel`, `web` and `docker`","`wheel` and `web`; the command fails","None, because `-G` needs a GID"],
-    x:"`-G` replaces the whole list of supplementary groups. Add `-a` to append: `usermod -aG docker maria`. Forgetting it is a classic way to lose `sudo` access.",
+    x:"`-G` replaces the whole list of supplementary groups. Add `-a` to append: `usermod -aG docker maria`. Forgetting it is a classic way to lose `sudo` access.", m:"`-G` alone sets the whole list. `-aG` **a**dds to it.",
     s:"A plain list after `-G` replaces the groups on Solaris too, but the Linux fix is the separate `-a` flag." },
   { id:'212', o:'2.2', q:"You must add `sam` to the `developers` group and keep the existing groups. Which command is safe?",
     c:["`usermod -aG developers sam`","`usermod -G developers sam`","`usermod -g developers sam`","`groupmod -n developers sam`"],
-    x:"`-a` means append and only works with `-G`. Lowercase `-g` changes the primary group, and `groupmod -n` renames a group. The user must log in again to pick up the change." },
+    x:"`-a` means append and only works with `-G`. Lowercase `-g` changes the primary group, and `groupmod -n` renames a group. The user must log in again to pick up the change.", m:"`-a` is for **a**dd. Leave it out, and the old groups are **g**one." },
   { id:'213', o:'2.2', q:"Files placed in `/etc/skel` are used for what?",
     c:["They're copied into each new user's home directory", "They're run at every login for all users", "They're copied into every existing home directory", "They set the default password rules for new users"],
     x:"`/etc/skel` is a template for new home directories. It has no effect on users who already exist. Scripts run at login belong in `/etc/profile` or `/etc/profile.d`." },
@@ -285,10 +291,10 @@ const Q = [
 
   { id:'231', o:'2.4', q:"On RHEL, which command tells you which package owns `/usr/sbin/sshd`?",
     c:["`rpm -qf /usr/sbin/sshd`","`rpm -ql /usr/sbin/sshd`","`rpm -e /usr/sbin/sshd`","`dpkg -S /usr/sbin/sshd`"],
-    x:"`-qf` means \"query file\". `-ql` goes the other way and lists the files in a package. `dpkg -S` is the Debian and Ubuntu version." },
+    x:"`-qf` means \"query file\". `-ql` goes the other way and lists the files in a package. `dpkg -S` is the Debian and Ubuntu version.", m:"`-qf`: **q**uery which package has this **f**ile." },
   { id:'232', o:'2.4', q:"On an Ubuntu server, a pinned application needs `libfoo` to stay at its current version during upgrades. What do you run?",
     c:["`apt-mark hold libfoo`","`apt purge libfoo`","`apt-mark auto libfoo`","`apt install --reinstall libfoo`"],
-    x:"A held package is skipped by upgrades until you run `apt-mark unhold`. On dnf systems, add an `exclude=` line or use the versionlock plugin." },
+    x:"A held package is skipped by upgrades until you run `apt-mark unhold`. On dnf systems, add an `exclude=` line or use the versionlock plugin.", m:"**Hold** it: don't let it move." },
   { id:'233', o:'2.4', q:"Two Java versions are installed. Which tool switches the system default for the `java` command?",
     c:["`update-alternatives`","`ldconfig`","`depmod`","`chsh`"],
     x:"`update-alternatives --config java` manages the symbolic links that choose between versions. On RHEL the command is also available as `alternatives`.",
@@ -305,7 +311,7 @@ const Q = [
     x:"systemd caches unit files, so it needs `daemon-reload` to read your edit. `systemctl reload app` asks the application to reread its own config. `systemctl edit` does the daemon-reload for you." },
   { id:'242', o:'2.5', q:"Which command starts `httpd` now and also at every boot?",
     c:["`systemctl enable --now httpd`","`systemctl enable httpd`","`systemctl start httpd`","`systemctl unmask httpd`"],
-    x:"`enable` only affects boot, and `start` only affects right now. `--now` combines them.",
+    x:"`enable` only affects boot, and `start` only affects right now. `--now` combines them.", m:"`start` is for now, `enable` is for every boot, and `--now` does both.",
     s:"`svcadm enable` starts a service and keeps it on after reboot. On Linux, plain `enable` doesn't start it." },
   { id:'243', o:'2.5', q:"A service must not be started by anyone or by any other unit. Which command does that?",
     c:["`systemctl mask`","`systemctl disable`","`systemctl stop`","`systemctl revert`"],
@@ -377,7 +383,7 @@ const Q = [
     x:"Files start at 666 and lose the masked bits, leaving 640. Directories start at 777, so they'd get 750." },
   { id:'324', o:'3.3', q:"You moved web files from your home directory to `/var/www/html`. Permissions look right, but SELinux blocks access. What is the best fix?",
     c:["`restorecon -Rv /var/www/html`","`setenforce 0`","`chmod -R 777 /var/www/html`","`setsebool -P httpd_enable_homedirs on`"],
-    x:"`mv` keeps the old label, so the files are still marked as home content. `restorecon` applies the label that policy expects there. `setenforce 0` hides the problem by turning protection off." },
+    x:"`mv` keeps the old label, so the files are still marked as home content. `restorecon` applies the label that policy expects there. `setenforce 0` hides the problem by turning protection off.", m:"`restorecon` **resto**res the **con**text." },
   { id:'325', o:'3.3', q:"Even root gets \"Operation not permitted\" when deleting `/etc/resolv.conf`. `lsattr` shows an `i`. What do you run first?",
     c:["`chattr -i /etc/resolv.conf`","`chmod u+w /etc/resolv.conf`","`setfacl -b /etc/resolv.conf`","`chown root /etc/resolv.conf`"],
     x:"The immutable attribute blocks changes even by root until it's cleared. Find out why it was set before removing it." },
@@ -480,10 +486,10 @@ const Q = [
 
   { id:'431', o:'4.4', q:"What does `git fetch origin` change?",
     c:["Your remote-tracking branches, not your working files", "Your current branch and the files you're working on", "The branches stored in the remote repository", "The staging area, ready for your next commit"],
-    x:"`fetch` downloads new commits so you can look at them, for example with `git log HEAD..origin/main`. Your own branch doesn't move until you merge or rebase." },
+    x:"`fetch` downloads new commits so you can look at them, for example with `git log HEAD..origin/main`. Your own branch doesn't move until you merge or rebase.", m:"Fetch brings the ball back. Pull also drags it into your work." },
   { id:'432', o:'4.4', q:"What is `git pull` equal to with default settings?",
     c:["`git fetch` followed by `git merge`","`git fetch` followed by `git push`","`git clone` followed by `git checkout`","`git stash` followed by `git fetch`"],
-    x:"`pull` downloads and then integrates, so it can change your files. Use `fetch` alone when you want to look first. `pull --rebase` swaps the merge for a rebase." },
+    x:"`pull` downloads and then integrates, so it can change your files. Use `fetch` alone when you want to look first. `pull --rebase` swaps the merge for a rebase.", m:"Fetch brings the ball back. Pull also drags it into your work." },
   { id:'433', o:'4.4', q:"You're halfway through a change and must switch branches for an urgent fix. What puts the unfinished work aside without a commit?",
     c:["`git stash`","`git reset --hard`","`git tag`","`git rebase`"],
     x:"`git stash` saves your changes and cleans the working tree. `git stash pop` brings them back. `git reset --hard` would throw them away." },
@@ -525,14 +531,14 @@ const Q = [
 
   { id:'511', o:'5.2', q:"`df -h` shows 40% free on `/var`, but new files fail with \"No space left on device\". What do you check next?",
     c:["`df -i`","`du -sh /var`","`free -h`","`lsblk`"],
-    x:"The filesystem has probably run out of inodes, often because of millions of tiny files. `df -i` shows inode use. An ext4 filesystem's inode count is fixed when it's created.",
+    x:"The filesystem has probably run out of inodes, often because of millions of tiny files. `df -i` shows inode use. An ext4 filesystem's inode count is fixed when it's created.", m:"`-h` is for **h**uman sizes, `-i` is for **i**nodes.",
     s:"ZFS creates these as needed, so this may be new to you. It's a real limit on ext4." },
   { id:'512', o:'5.2', q:"You deleted a 20 GB log, but `df` still shows the space as used. What is the likely cause?",
     c:["A process still has the deleted file open","The filesystem is mounted read-only","The file went to `/tmp`","The inode table is full"],
     x:"The space is freed when the last open handle closes. `lsof +L1` lists deleted files that are still open. Restart or signal the process that holds it." },
   { id:'513', o:'5.2', q:"A bad `/etc/fstab` line sent the server to emergency mode, and root is mounted read-only. What lets you edit the file?",
-    c:["`mount -o remount,rw /`","`mount -a`","`umount /`","`fsck -y /`"],
-    x:"Remounting root read-write lets you fix the line. Then run `mount -a` to test it before rebooting. Never run `fsck` on a filesystem that is mounted read-write." },
+    c:["`mount -o remount,rw /`","`mount -r remount,rw /`","`mount -a remount,rw /`","`umount / && mount -w /`"],
+    x:"`-o` introduces options, and `remount,rw` are the options. `-r` means read-only, which is what you're trying to get rid of. Fix the line, then run `mount -a` to test it before you reboot.", m:"`-o` is for **o**ptions, `-r` is for **r**ead-only." },
   { id:'514', o:'5.2', q:"A service fails to start. Which command gives its recent state and last few log lines in one view?",
     c:["`systemctl status app`","`systemctl cat app`","`systemctl is-enabled app`","`systemctl list-units`"],
     x:"`status` shows the exit code and the latest journal lines. For more, use `journalctl -xeu app`. `systemctl cat` prints the unit file.",
@@ -647,10 +653,10 @@ const Q = [
 
   { id:'1.3-06', o:'1.3', q:"The volume group `vg_data` is full, and a new empty disk `/dev/sdd` was added. Which two commands make its space available to the group? (Choose two.)", n:2,
     c:["`pvcreate /dev/sdd`","`vgextend vg_data /dev/sdd`","`lvcreate -n sdd vg_data`","`mkfs.xfs /dev/sdd`","`vgcreate vg_data /dev/sdd`"],
-    x:"Prepare the disk as a physical volume, then add it to the existing group. `vgcreate` would try to make a new group with a name that is already taken. `vgs` and `pvs` confirm the result." },
+    x:"Prepare the disk as a physical volume, then add it to the existing group. `vgcreate` would try to make a new group with a name that is already taken. `vgs` and `pvs` confirm the result.", m:"More dough, then a bigger pizza: `pv`, then `vg`." },
   { id:'1.3-07', o:'1.3', q:"A disk in an LVM volume group reports errors. The group has enough free space on other disks. Which command moves the data off `/dev/sdc` while volumes stay online?",
     c:["`pvmove /dev/sdc`","`vgreduce vg_data /dev/sdc`","`lvremove /dev/sdc`","`pvremove /dev/sdc`"],
-    x:"`pvmove` relocates the used extents to other physical volumes. Only after that do you run `vgreduce` to drop the disk from the group and `pvremove` to clear its label." },
+    x:"`pvmove` relocates the used extents to other physical volumes. Only after that do you run `vgreduce` to drop the disk from the group and `pvremove` to clear its label.", m:"Move out (`pvmove`), hand in the keys (`vgreduce`), take your name off the door (`pvremove`)." },
   { id:'1.3-08', o:'1.3', q:"A security baseline says users must not run programs, use setuid files or use device files on `/tmp`. Which `/etc/fstab` options meet it?",
     c:["`noexec,nosuid,nodev`","`ro,noatime,nofail`","`nouser,noauto,sync`","`noexec,noatime,nofail`"],
     x:"Each option blocks one item: `noexec` programs, `nosuid` setuid and setgid bits, and `nodev` device files. `ro` would make `/tmp` useless." },
@@ -708,7 +714,7 @@ const Q = [
 
   { id:'1.6-06', o:'1.6', q:"Which command creates a tar archive of `/etc` with the strongest compression of these choices?",
     c:["`tar -cJf etc.tar.xz /etc`","`tar -czf etc.tar.gz /etc`","`tar -cf etc.tar /etc`","`tar -xJf etc.tar.xz /etc`"],
-    x:"`J` uses xz, which normally compresses more than gzip (`z`) but takes longer. `j` is bzip2, in between. Using `x` instead of `c` would extract, not create." },
+    x:"`J` uses xz, which normally compresses more than gzip (`z`) but takes longer. `j` is bzip2, in between. Using `x` instead of `c` would extract, not create.", m:"Small `z` is gzip, small `j` is bzip2, capital `J` is xz, the strongest." },
   { id:'1.6-07', o:'1.6', q:"An administrator needs only `etc/ssh/sshd_config` from `etc.tar.gz`, restored under `/tmp/restore`. Which command does that?",
     c:["`tar -xzf etc.tar.gz -C /tmp/restore etc/ssh/sshd_config`","`tar -xzf etc.tar.gz -f /tmp/restore etc/ssh/sshd_config`","`tar -tzf etc.tar.gz -C /tmp/restore etc/ssh/sshd_config`","`tar -czf etc.tar.gz -C /tmp/restore etc/ssh/sshd_config`"],
     x:"`-C` changes to the target directory before extracting. The member name must match the archive exactly, and it usually has no leading slash. `-c` would overwrite the backup." },
@@ -842,7 +848,7 @@ const Q = [
     x:"Polkit decides whether an unprivileged program may ask a privileged service to do something. Its rules live in `/etc/polkit-1/rules.d/`, and `pkexec` runs a command through it." },
   { id:'3.1-07', o:'3.1', q:"All `authpriv` messages must go to the log server `log01` over TCP as well as staying local. Which line belongs in the rsyslog configuration?",
     c:["`authpriv.* @@log01:514`","`authpriv.* @log01:514`","`authpriv.none @@log01:514`","`*.authpriv >> log01:514`"],
-    x:"Two at signs mean TCP and one means UDP. The format is facility, dot, priority, then the target. `none` would leave that facility out." },
+    x:"Two at signs mean TCP and one means UDP. The format is facility, dot, priority, then the target. `none` would leave that facility out.", m:"Two `@` signs for TCP, which takes the extra trouble of checking delivery. One `@` for UDP." },
   { id:'3.1-08', o:'3.1', q:"Which statement best describes how SSSD, LDAP and Kerberos work together?",
     c:["LDAP holds account data, Kerberos checks identity, and SSSD connects the host to both","LDAP checks identity, SSSD holds account data, and Kerberos encrypts disks","SSSD holds account data, LDAP issues tickets, and Kerberos stores groups","Kerberos holds account data, LDAP issues tickets, and SSSD shares files"],
     x:"SSSD also caches logins, so users can sign in when the directory can't be reached. Winbind is Samba's way of joining Linux to Active Directory." },
@@ -1166,7 +1172,7 @@ const Q = [
     x:"`--config` changes the saved definition, used at the next start. `--live` works only on a running guest. `virt-manager` offers the same settings in a graphical window." },
   { id:'2.2-11', o:'2.2', q:"A new team needs a shared group with GID 3000 and two existing users in it. Which commands are correct?",
     c:["`groupadd -g 3000 ops`, then `usermod -aG ops` for each user","`groupmod -g 3000 ops`, then `usermod -g ops` for each user","`groupadd -g 3000 ops`, then `usermod -G ops` for each user","`useradd -g 3000 ops`, then `groups ops` for each user"],
-    x:"`groupmod` changes a group that already exists. Without `-a`, `usermod -G` would drop the users' other groups. Check with `getent group ops`, which reads the same data as `/etc/group`." },
+    x:"`groupmod` changes a group that already exists. Without `-a`, `usermod -G` would drop the users' other groups. Check with `getent group ops`, which reads the same data as `/etc/group`.", m:"`-a` is for **a**dd. Leave it out, and the old groups are **g**one." },
   { id:'2.3-11', o:'2.3', q:"An administrator needs separate usage figures for each CPU core to confirm that one core is overloaded. Which command is best?",
     c:["`mpstat -P ALL 2`","`free -h -s 2`","`pstree -p 2`","`lsof -p 2`"],
     x:"`mpstat` reports by processor and `pidstat` by process. `top` shows cores too if you press 1. `atop` can record history so you can look back later." },
@@ -1269,7 +1275,7 @@ const Q = [
   { id:'1.3-13', o:'1.3', q:"What does the sixth field, `2`, control in this `/etc/fstab` line?",
     e:"UUID=6f1a-22bc  /home  ext4  defaults  0  2",
     c:["The order in which `fsck` checks the filesystem at boot","The number of backup copies kept by `dump`","The number of times a failed mount is retried","The run level at which it is mounted"],
-    x:"Root should be 1, other filesystems 2, and 0 means no check. The fifth field is for the old `dump` tool and is normally 0." },
+    x:"Root should be 1, other filesystems 2, and 0 means no check. The fifth field is for the old `dump` tool and is normally 0.", m:"**D**ogs **M**ust **T**ake **O**ur **D**inner **P**lates: **d**evice, **m**ount point, **t**ype, **o**ptions, **d**ump, **p**ass." },
   { id:'1.3-14', o:'1.3', q:"An XFS logical volume is 100 GB too large, and the space is needed elsewhere. What must the administrator do?",
     c:["Back up the data, recreate a smaller volume and restore","Run `xfs_growfs` with a smaller size, then `lvreduce`","Run `resize2fs` with a smaller size, then `lvreduce`","Run `lvreduce -r`, which shrinks XFS safely"],
     x:"XFS can grow but can't shrink in normal use. ext4 can be shrunk, but only while it's unmounted." },
@@ -1278,7 +1284,7 @@ const Q = [
     x:"`--assemble` starts an array that already exists, and `--detail` reports on it. RAID 5 needs at least three devices and survives the loss of one." },
   { id:'1.3-16', o:'1.3', q:"One disk in a software RAID 1 array has failed and been replaced. The array shows `[U_]`. Which command starts the rebuild?",
     c:["`mdadm /dev/md0 --add /dev/sdb1`","`mdadm /dev/md0 --fail /dev/sdb1`","`mdadm --stop /dev/md0`","`mdadm --zero-superblock /dev/md0`"],
-    x:"Partition the new disk like the old one first. Then add it and watch the resync in `/proc/mdstat`.",
+    x:"Partition the new disk like the old one first. Then add it and watch the resync in `/proc/mdstat`.", m:"**F**ix **R**AID **A**lready: **f**ail, **r**emove, **a**dd.",
     s:"This is the step `zpool replace` does in one go." },
   { id:'1.3-17', o:'1.3', q:"What does `/dev/vg0/lv_snap` give an administrator after this command?",
     e:"# lvcreate -s -L 5G -n lv_snap /dev/vg0/lv_db",
@@ -1433,7 +1439,7 @@ const Q = [
     s:"There is no boot environment to fall back to by default, as `beadm` gives you, so a snapshot before big updates is worth it." },
   { id:'2.4-16', o:'2.4', q:"What is the difference between `apt update` and `apt upgrade`?",
     c:["`update` refreshes package lists; `upgrade` installs newer versions","`update` installs newer versions; `upgrade` changes the OS release","`update` checks signatures; `upgrade` removes old packages","`update` changes one package; `upgrade` changes the kernel"],
-    x:"Run `apt update` first so that `upgrade` knows about the newest versions. `apt full-upgrade` may also remove packages to solve conflicts." },
+    x:"Run `apt update` first so that `upgrade` knows about the newest versions. `apt full-upgrade` may also remove packages to solve conflicts.", m:"`d` comes before `g`: up**d**ate the list, then up**g**rade." },
   { id:'2.4-17', o:'2.4', q:"In Apache, which directive names the directory that a virtual host serves its files from?",
     c:["`DocumentRoot`","`ServerName`","`Listen`","`ErrorLog`"],
     x:"`ServerName` is the host name it answers to, and `Listen` is the port. Test changes with `apachectl configtest`. The Nginx equivalent is `root`." },
@@ -1453,7 +1459,7 @@ const Q = [
     s:"The closest match to `svcs -x`." },
   { id:'2.5-15', o:'2.5', q:"Which command shows log messages from the previous boot?",
     c:["`journalctl -b -1`","`journalctl -n 1`","`journalctl -k`","`journalctl -p 1`"],
-    x:"`-b` is this boot and `-b -1` the one before. Earlier boots are kept only if the journal is persistent, which needs `/var/log/journal` to exist." },
+    x:"`-b` is this boot and `-b -1` the one before. Earlier boots are kept only if the journal is persistent, which needs `/var/log/journal` to exist.", m:"`-b` is this **b**oot, and `-1` is one before it." },
   { id:'2.5-16', o:'2.5', q:"`systemctl start app` says \"Unit app.service is masked\". Which command makes it possible to start the service?",
     c:["`systemctl unmask app`","`systemctl enable app`","`systemctl daemon-reload`","`systemctl reset-failed app`"],
     x:"A masked unit is linked to `/dev/null`. Find out why it was masked before undoing it; someone may have done it on purpose." },
@@ -1672,7 +1678,7 @@ const Q = [
     x:"Remove the `<<<<<<<`, `=======` and `>>>>>>>` markers while you edit. Adding the file marks it as resolved. `--abort` returns to the state before the merge." },
   { id:'4.4-12', o:'4.4', q:"A bad commit is already on the shared `main` branch. What is the safest way to undo it?",
     c:["`git revert <commit>`, then push","`git reset --hard HEAD~1`, then force-push","`git commit --amend`, then force-push","`git clean -fd`, then push"],
-    x:"`revert` adds a new commit with the opposite changes, so nobody's history breaks. `git reset` and `--amend` rewrite history, and `git clean` only deletes untracked files." },
+    x:"`revert` adds a new commit with the opposite changes, so nobody's history breaks. `git reset` and `--amend` rewrite history, and `git clean` only deletes untracked files.", m:"`reset` rewrites history, `revert` adds to it. On a shared branch, add." },
   { id:'4.4-13', o:'4.4', q:"Which command marks the current commit as release 2.0, with a message, so that it can be found later?",
     c:["`git tag -a v2.0 -m \"Release 2.0\"`","`git branch v2.0 -m \"Release 2.0\"`","`git commit -a v2.0 -m \"Release 2.0\"`","`git log v2.0 -m \"Release 2.0\"`"],
     x:"A tag stays on its commit, while a branch moves on. Tags aren't pushed by default, so run `git push origin v2.0`." },
@@ -1799,7 +1805,7 @@ const Q = [
     x:"Each system call has a cost, so many small reads waste time. `-c` prints a summary of calls and time instead of every call." },
   { id:'5.5-20', o:'5.5', q:"After boot, a server takes four minutes before users can log in. Which command shows the chain of units that caused the delay?",
     c:["`systemd-analyze critical-chain`","`systemctl list-dependencies`","`journalctl --disk-usage`","`uptime -s`"],
-    x:"It shows when each unit in the chain became active and how long it took. `systemd-analyze blame` lists slow units that may not have delayed anything." },
+    x:"It shows when each unit in the chain became active and how long it took. `systemd-analyze blame` lists slow units that may not have delayed anything.", m:"`blame` lists the slow units. `critical-chain` shows who waited for whom." },
   { id:'5.5-21', o:'5.5', k:["3980    115", "312"], q:"What does this output say about the server's memory?",
     e:"$ free -m\n        total   used   free  shared  buff/cache  available\nMem:    15884  15120    210     180         554        312\nSwap:    4095   3980    115",
     c:["Memory and swap are almost used up","Most of the memory is used for cache","Swap is turned off on this server","Half of the memory is still available"],
@@ -1843,7 +1849,7 @@ const Q = [
     x:"It copies the log and then empties the original, so the application's open file stays valid. A few lines can be lost in between, so a reload in `postrotate` is better when possible." },
   { id:'3.1-18', o:'3.1', q:"Which command lists failed login attempts from `/var/log/btmp`?",
     c:["`lastb`","`last`","`who`","`w`"],
-    x:"`last` reads `/var/log/wtmp`, which records successful logins, logouts and reboots. Reading `btmp` requires root, partly because people sometimes type a password as the user name." },
+    x:"`last` reads `/var/log/wtmp`, which records successful logins, logouts and reboots. Reading `btmp` requires root, partly because people sometimes type a password as the user name.", m:"`lastb`: **b** is for **b**ad." },
   { id:'3.1-19', o:'3.1', q:"Network switches from several vendors need central login, authorization and accounting for administrators. Which protocols are designed for that?",
     c:["RADIUS and TACACS+","NFS and SMB","SNMP and NTP","SMTP and IMAP"],
     x:"Both provide all three AAA functions. LDAP is a directory service, and Kerberos authenticates users with tickets." },
@@ -1961,7 +1967,7 @@ const Q = [
   { id:'guide-12', o:'5.2', k:["[2/1] [U_]"], q:"A two-member RAID1 array remains mounted. One drive has failed. Which interpretation best fits this status?",
     e:"md0 : active raid1 sda1[0]\n      1047552 blocks super 1.2 [2/1] [U_]",
     c:["One member is active and the mirror has lost redundancy","Both members are active and a scrub is complete","The array is striped with two healthy members","The array has one active member and one working hot spare"],
-    x:"`[2/1]` means two disks wanted and one working. Each letter in `[U_]` is a disk: `U` is up, and `_` is missing or failed. A healthy mirror shows `[2/2] [UU]`. Confirm device identities with `mdadm --detail` before planning replacement." },
+    x:"`[2/1]` means two disks wanted and one working. Each letter in `[U_]` is a disk: `U` is up, and `_` is missing or failed. A healthy mirror shows `[2/2] [UU]`. Confirm device identities with `mdadm --detail` before planning replacement.", m:"`U` is **u**p. `_` is a gap, like a missing tooth." },
   // Topic inspiration: Roderick W. Smith, Linux+ Complete Study Guide, chapter 4 review
   { id:'review-1', o:'2.1', q:"A deploy script runs twice daily. It must create all missing directories in the path below and succeed if the entire tree already exists. Which command meets both conditions?",
     c:["`mkdir -p /srv/releases/blue/logs`","`mkdir /srv/releases/blue/logs`","`mkdir -m 755 /srv/releases/blue/logs`","`mkdir /srv/releases /srv/releases/blue /srv/releases/blue/logs`"],
@@ -2072,7 +2078,7 @@ const Q = [
   { id:'1.3-33', o:'1.3', k:["40.00g", "20G"], q:"A volume was extended, but users still see the old size. What was forgotten?",
     e:"# lvs --noheadings -o lv_name,lv_size\n  lv_home 40.00g\n# df -h /home\nFilesystem              Size Used Avail\n/dev/mapper/vg0-lv_home  20G  19G  1.0G",
     c:["Growing the filesystem to fill the volume","Adding a physical volume to the group","Extending the logical volume","Updating the size in `/etc/fstab`"],
-    x:"The logical volume is 40 GB, but the filesystem still has 20. Use `xfs_growfs` or `resize2fs`. `lvextend -r` does both steps at once." },
+    x:"The logical volume is 40 GB, but the filesystem still has 20. Use `xfs_growfs` or `resize2fs`. `lvextend -r` does both steps at once.", m:"`lvextend -r`: **r** is for **r**esize the filesystem too." },
   { id:'1.3-34', o:'1.3', k:["1.00g"], q:"Extending a logical volume fails. What must be done first?",
     e:"# lvextend -L +20G /dev/vg0/lv_data\n  Insufficient free space: 5120 extents\n  needed, but only 256 available\n# vgs vg0\n  VG  #PV #LV #SN Attr   VSize   VFree\n  vg0   1   3   0 wz--n- 100.00g 1.00g",
     c:["Add another physical volume with `vgextend`","Grow the filesystem with `resize2fs`","Unmount `lv_data` and run the command again","Activate the volume group with `vgchange -ay`"],
@@ -2356,15 +2362,15 @@ const Q = [
   { id:'5.2-30', o:'5.2', k:["[3/2] [UU_]"], q:"A monitoring alert mentions this array. What can you tell from the output alone?",
     e:"$ cat /proc/mdstat\nmd0 : active raid5 sdb1[1] sda1[0]\n  2095104 blocks level 5, 64k chunk,\n  algorithm 2 [3/2] [UU_]",
     c:["Two of three disks work, and the third slot is down","All three disks work, and one of them is a spare","Two of three disks have failed, and one still works","Three disks work, and a rebuild has just finished"],
-    x:"`[3/2]` means three disks wanted and two working. `_` is the third slot. It doesn't say why: the disk may have failed or been pulled. An `(F)` or a `recovery` line would tell you more, and so does `mdadm --detail /dev/md0`." },
+    x:"`[3/2]` means three disks wanted and two working. `_` is the third slot. It doesn't say why: the disk may have failed or been pulled. An `(F)` or a `recovery` line would tell you more, and so does `mdadm --detail /dev/md0`.", m:"`U` is **u**p. `_` is a gap, like a missing tooth." },
   { id:'5.2-31', o:'5.2', k:["sdc1[1](F)", "[U_U]"], q:"You have a replacement disk for this array. What is the right order of steps?",
     e:"$ cat /proc/mdstat\nmd0 : active raid5 sdd1[3] sdc1[1](F) sdb1[0]\n  2095104 blocks level 5, 64k chunk,\n  algorithm 2 [3/2] [U_U]",
     c:["Remove `sdc1` from the array, swap the disk, add the new one","Add the new disk, mark `sdc1` as failed, restart the server","Run `mkfs` on `/dev/md0`, swap the disk, add the new one","Stop the array, swap the disk, run `mdadm --create` again"],
-    x:"`(F)` shows that `sdc1` has already failed, so `mdadm /dev/md0 --remove /dev/sdc1` comes first. Partition the new disk like the others, then use `--add`, and the rebuild starts. `mkfs` or `--create` could destroy the data that's still there." },
+    x:"`(F)` shows that `sdc1` has already failed, so `mdadm /dev/md0 --remove /dev/sdc1` comes first. Partition the new disk like the others, then use `--add`, and the rebuild starts. `mkfs` or `--create` could destroy the data that's still there.", m:"**F**ix **R**AID **A**lready: **f**ail, **r**emove, **a**dd." },
   { id:'1.3-37', o:'1.3', k:["sdd1[2](S)"], q:"What is the role of `sdd1` in this array?",
     e:"$ cat /proc/mdstat\nmd0 : active raid1 sdd1[2](S) sdb1[1] sda1[0]\n  1047552 blocks super 1.2 [2/2] [UU]",
     c:["A spare that takes over if a disk fails","A failed disk that needs to be replaced","A third copy of the data in the mirror","A disk that is being rebuilt at the moment"],
-    x:"`(S)` means spare. `[2/2] [UU]` shows that the two real members are in sync. If one fails, the rebuild onto `sdd1` starts by itself. `(F)` would mean failed." },
+    x:"`(S)` means spare. `[2/2] [UU]` shows that the two real members are in sync. If one fails, the rebuild onto `sdd1` starts by itself. `(F)` would mean failed.", m:"`S` is for **s**pare, `F` is for **f**ailed." },
   { id:'5.2-32', o:'5.2', k:["1       removed", "2       removed"], q:"A server's RAID 5 array stopped working. Why can't it run?",
     e:"# mdadm --detail /dev/md0 | tail -5\nNumber  RaidDevice  State\n   0        0       active sync  /dev/sdb1\n   -        1       removed\n   -        2       removed\n   1        -       faulty       /dev/sdc1",
     c:["Two of its three disks are missing","Its only spare disk has failed","One of its three disks is missing","Its disks are still being rebuilt"],
@@ -2743,6 +2749,300 @@ const Q = [
     e:"/proc/504/fd/1 -> /tmp/run.log\n/proc/504/fd/2 -> /dev/pts/3",
     c:["job 2>&1 > /tmp/run.log","job > /tmp/run.log 2>&1","job &> /tmp/run.log","job 2> /tmp/run.log"],
     x:"First stderr copies stdout’s terminal destination. Then stdout alone moves to the file. The descriptor links let you reconstruct the order." },
+  // RAID, LVM, boot and recovery: basic first, then situations (see GUIDES)
+  { id:'raid-1', o:'1.3', q:"What does `mdadm` do on Linux?",
+    c:["It creates and manages software RAID arrays","It checks and repairs ext4 filesystems","It creates and manages LVM volume groups","It reads the health data stored in a disk"],
+    x:"`mdadm` joins disks or partitions into one array, such as `/dev/md0`. The array then behaves like a single disk.", m:"`md` stands for multiple devices, and `adm` for administration.",
+    s:"ZFS combines RAID and the filesystem. `mdadm` gives you only the block device, so you still need `mkfs` and `mount`." },
+  { id:'raid-2', o:'1.3', q:"Which command creates the mirror `/dev/md0` from two partitions?",
+    c:["`mdadm --create /dev/md0 --level=1 --raid-devices=2 /dev/sdb1 /dev/sdc1`","`mdadm --create /dev/md0 --level=0 --raid-devices=2 /dev/sdb1 /dev/sdc1`","`mdadm --create /dev/md0 --level=2 --raid-devices=1 /dev/sdb1 /dev/sdc1`","`mdadm --add /dev/md0 --level=1 --raid-devices=2 /dev/sdb1 /dev/sdc1`"],
+    x:"A mirror is RAID 1, and it has two devices here. Level 0 is a stripe, which loses everything when one disk fails.", m:"RAID **1** keeps **one** disk's worth of space. RAID **0** survives **zero** failures.",
+    s:"The ZFS way is `zpool create tank mirror disk1 disk2`." },
+  { id:'raid-3', o:'1.3', q:"The array `/dev/md0` was just created. What has to happen before users can store files on it?",
+    c:["Create a filesystem on it, then mount it","Nothing, because the array is already mounted","Add each of its disks to `/etc/fstab`","Restart the server so that the kernel finds it"],
+    x:"An array is a block device without a filesystem. Run `mkfs` on `/dev/md0`, mount it, and add the filesystem to `/etc/fstab`. You don't have to wait for the first sync.",
+    s:"`zpool create` also creates and mounts a filesystem. `mdadm --create` doesn't." },
+  { id:'raid-4', o:'1.3', q:"In `/proc/mdstat`, what does an underscore mean, as in `[U_]`?",
+    c:["That slot has no working, synchronized disk","That slot holds a spare disk","That disk is being read at the moment","That disk is only partly full"],
+    x:"There's one character for each slot in the array. `U` means up. `_` means failed, missing or still being rebuilt.", m:"`U` is **u**p. `_` is a gap, like a missing tooth." },
+  { id:'raid-5', o:'1.3', q:"What do the letters after `sdb1` and `sdd1` mean?",
+    e:"$ cat /proc/mdstat\nmd0 : active raid1 sdd1[3](S) sdb1[1](F) sda1[0]\n  203776 blocks super 1.2 [2/1] [U_]", k:["(S)","(F)"],
+    c:["`sdb1` has failed, and `sdd1` is a spare","`sdb1` is full, and `sdd1` is synchronized","`sdb1` is fast, and `sdd1` is slow","`sdb1` is the first disk, and `sdd1` the second"],
+    x:"A spare takes over by itself, so this array should start to rebuild at once. If it doesn't, check the kernel's log and `mdadm --detail /dev/md0`.", m:"`F` is for **f**ailed, `S` is for **s**pare." },
+  { id:'raid-6', o:'1.3', q:"`/proc/mdstat` shows that an array is degraded. Which command names the state of each disk, the array's level and its UUID?",
+    c:["`mdadm --detail /dev/md0`","`mdadm --detail /dev/sda1`","`mdadm --create /dev/md0`","`lsblk --raid /dev/md0`"],
+    x:"`--detail` takes the array. `--examine` takes a member, such as `/dev/sda1`, and reads the RAID information stored on it.",
+    s:"`cat /proc/mdstat` is the quick look, like `zpool status -x`. `--detail` is the full one, like `zpool status -v`." },
+  { id:'raid-7', o:'1.3', q:"Which is the right order for replacing a disk that is dying but is still active in a software RAID array?",
+    c:["Fail, remove, swap the disk, add","Remove, fail, swap the disk, add","Add, swap the disk, remove, fail","Swap the disk, add, fail, remove"],
+    x:"`mdadm` refuses to remove a disk that's in use, so mark it as failed first. Take it out of the array, swap it and partition the new one. Then `--add` starts the rebuild.", m:"**F**ix **R**AID **A**lready: **f**ail, **r**emove, **a**dd.",
+    s:"`zpool offline`, swap the disk, then `zpool replace` is the ZFS version." },
+  { id:'raid-8', o:'5.2', q:"An administrator wants to take a dying disk out of a mirror. Why does the command fail?",
+    e:"# mdadm /dev/md0 --remove /dev/sdb1\nmdadm: hot remove failed for /dev/sdb1:\n  Device or resource busy", k:["Device or resource busy"],
+    c:["The disk is still active and must be marked as failed first","The filesystem on the array must be unmounted first","The array must be stopped before a disk can be removed","The replacement must be added before the old disk is removed"],
+    x:"Run `mdadm /dev/md0 --fail /dev/sdb1`, then `--remove`. The array stays mounted and in use the whole time, without protection until the new disk is in sync.", m:"**F**ix **R**AID **A**lready: fail comes before remove." },
+  { id:'raid-9', o:'1.3', q:"A mirror has two healthy disks. What happens when you run `mdadm /dev/md0 --add /dev/sdd1`?",
+    c:["`sdd1` becomes a spare that waits for a failure","`sdd1` becomes a third copy of the data","The array becomes larger by the size of `sdd1`","The command fails, because the mirror is complete"],
+    x:"A full array takes an added disk as a spare, shown as `(S)`. To get a third copy, you'd also run `mdadm --grow /dev/md0 --raid-devices=3`." },
+  { id:'raid-10', o:'1.3', q:"Which pair matches each RAID level with what it survives?",
+    c:["RAID 5 survives one failed disk, and RAID 6 survives two","RAID 5 survives two failed disks, and RAID 6 survives one","RAID 0 survives one failed disk, and RAID 1 survives none","RAID 0 survives two failed disks, and RAID 5 survives none"],
+    x:"RAID 5 stores one disk's worth of parity, and RAID 6 stores two. RAID 0 has none. RAID 1 survives as long as one copy is left.", m:"RAID **0**: **zero** disks may fail. RAID **6** comes after **5** and allows one more." },
+  { id:'raid-11', o:'1.3', q:"You want to reuse the disks of an old array that is no longer needed. Its data has been copied. Which order is right?",
+    c:["Unmount, `mdadm --stop`, `mdadm --zero-superblock` on each disk","`mdadm --stop`, unmount, `mdadm --zero-superblock` on each disk","`mdadm --zero-superblock` on each disk, unmount, `mdadm --stop`","Unmount, `mdadm --zero-superblock` on each disk, `mdadm --stop`"],
+    x:"A mounted array can't be stopped, and the disks of a running array are busy. Once they're free, `--zero-superblock` removes the RAID information, so that the array doesn't come back at the next boot. Delete its lines in `mdadm.conf` and `/etc/fstab` too." },
+  { id:'raid-12', o:'5.2', w:1, q:"One disk of a two-disk mirror has failed. The server works, and the replacement arrives tomorrow. What do you do today?",
+    c:["Check that there's a good backup, and leave the array running","Restart the server, so that the failed disk is found again","Run `fsck` on the mounted array to repair the mirror","Stop the array, so that the good disk isn't used until tomorrow"],
+    x:"The array works but has no protection, so the other disk is your only copy. Avoid needless restarts and heavy jobs. If you can get another disk today, don't wait." },
+
+  { id:'lvm-1', o:'1.3', q:"LVM has three layers. Which line describes them from the disk upward?",
+    c:["Physical volume, volume group, logical volume","Logical volume, volume group, physical volume","Volume group, physical volume, logical volume","Physical volume, logical volume, volume group"],
+    x:"A physical volume is a disk or partition prepared for LVM. A volume group is the pool made from them. A logical volume is a slice of the pool, and that's where the filesystem goes.", m:"**P**izza is **V**ery **L**ovely: **P**V, **V**G, **L**V. Prepare the dough, make the whole pizza, cut the slices.",
+    s:"A volume group is a bit like a zpool, and a logical volume like a zvol. LVM doesn't check or repair data as ZFS does." },
+  { id:'lvm-2', o:'1.3', q:"What does `pvcreate /dev/sdb` do?",
+    c:["Labels the disk, so that LVM can use it","Creates a mounted filesystem on the disk","Creates a partition table on the disk","Adds the disk to an existing volume group"],
+    x:"This comes first, because a volume group is built from physical volumes. `vgcreate` on a blank disk does this step for you, but exams expect you to know all three.", m:"`pv` prepares the dough." },
+  { id:'lvm-3', o:'1.3', q:"Which command creates a 20 GB logical volume called `web` in the volume group `vg0`?",
+    c:["`lvcreate -L 20G -n web vg0`","`lvcreate -n 20G -L web vg0`","`vgcreate -L 20G -n web vg0`","`lvcreate -l 20G -n vg0 web`"],
+    x:"The result is `/dev/vg0/web`. It still needs `mkfs` and `mount`.", m:"Capital `-L` takes a real size, such as 20G. Small `-l` takes extents or percentages, such as `100%FREE`. `-n` is for **n**ame." },
+  { id:'lvm-4', o:'1.3', q:"Which option of `lvcreate` uses all the space that is left in the volume group?",
+    c:["`-l 100%FREE`","`-L 100%FREE`","`-L all`","`-l max`"],
+    x:"Small `-l` counts extents and also takes percentages. Keep some space free if you plan to take snapshots or to grow other volumes." },
+  { id:'lvm-5', o:'1.3', q:"Which three commands give a short, one-line-per-item list of each LVM layer?",
+    c:["`pvs`, `vgs` and `lvs`","`pvscan`, `vgck` and `lvm`","`pvshow`, `vgshow` and `lvshow`","`pvlist`, `vglist` and `lvlist`"],
+    x:"`pvdisplay`, `vgdisplay` and `lvdisplay` show the same things in much more detail.", m:"`s` is for **s**hort, `display` is for **d**etail." },
+  { id:'lvm-6', o:'1.3', q:"A volume can't grow because its volume group is full. An empty disk, `/dev/sdd`, was added. Which order gives users more space?",
+    c:["`pvcreate`, `vgextend`, `lvextend`, grow the filesystem","`lvextend`, `vgextend`, `pvcreate`, grow the filesystem","`pvcreate`, `lvextend`, `vgextend`, grow the filesystem","Grow the filesystem, `lvextend`, `vgextend`, `pvcreate`"],
+    x:"Each layer can only use space that the layer below it has. So you add space at the bottom and work up.", m:"Grow from the bottom up: more dough, a bigger pizza, then a bigger slice." },
+  { id:'lvm-7', o:'1.3', q:"What is the difference between `vgextend` and `lvextend`?",
+    c:["`vgextend` adds a disk to the pool, and `lvextend` enlarges one volume","`vgextend` enlarges one volume, and `lvextend` adds a disk to the pool","`vgextend` works online, and `lvextend` needs an unmounted volume","`vgextend` is for XFS volumes, and `lvextend` is for ext4 volumes"],
+    x:"`vgextend vg0 /dev/sdd` gives the group more free space. `lvextend -L +10G /dev/vg0/web` then uses it.", m:"`vg` is the whole pizza, `lv` is one slice." },
+  { id:'lvm-8', o:'1.3', q:"Which command makes `/dev/vg0/web` 10 GB larger and grows its filesystem at the same time?",
+    c:["`lvextend -r -L +10G /dev/vg0/web`","`lvextend -L +10G /dev/vg0/web`","`lvextend -r -L 10G /dev/vg0/web`","`vgextend -r -L +10G /dev/vg0/web`"],
+    x:"The plus sign means \"this much more\". Without it, 10G is the new total size. Without `-r`, you'd run `xfs_growfs` or `resize2fs` yourself.", m:"`-r` is for **r**esize the filesystem too." },
+  { id:'lvm-9', o:'1.3', q:"An ext4 volume must become smaller. Which order is safe?",
+    c:["Unmount, check, shrink the filesystem, then shrink the volume","Unmount, shrink the volume, then check and shrink the filesystem","Shrink the volume, unmount, shrink the filesystem, then check","Shrink the filesystem while it's mounted, then shrink the volume"],
+    x:"The commands are `umount`, `e2fsck -f`, `resize2fs` and `lvreduce`. If the volume shrinks first, it cuts off the end of a filesystem that still uses it. `lvreduce -r` does it in the right order. Have a backup either way.", m:"Shrink from the top down: move the toppings in before you trim the slice." },
+  { id:'lvm-10', o:'1.3', q:"Why is it dangerous to run `lvreduce -L 5G` on a volume that still holds a 10 GB filesystem?",
+    c:["It can cut off the end of the filesystem and destroy data","It moves the filesystem to another volume in the group","It makes the volume read-only until you run `fsck`","It removes the volume's disk from the volume group"],
+    x:"LVM knows nothing about the files inside. `lvreduce` asks before it goes on, and newer versions stop if the filesystem would be cut. Shrink the filesystem first, or use `-r`." },
+  { id:'lvm-11', o:'1.3', q:"A test setup with one volume, one group and one disk is no longer needed. In which order do you take it apart?",
+    c:["`umount`, `lvremove`, `vgremove`, `pvremove`","`umount`, `pvremove`, `vgremove`, `lvremove`","`vgremove`, `lvremove`, `pvremove`, `umount`","`lvremove`, `umount`, `pvremove`, `vgremove`"],
+    x:"Nothing can be removed while a layer above it still uses it. A mounted volume can't be removed, and a disk that belongs to a group can't be wiped. Delete the line in `/etc/fstab` as well.", m:"Building goes P, V, L. Taking apart goes backward: L, V, P." },
+  { id:'lvm-12', o:'1.3', q:"`/dev/sdb` must leave the volume group `vg0`, which stays in use. In which order do you work?",
+    c:["`pvmove`, `vgreduce`, `pvremove`","`pvremove`, `vgreduce`, `pvmove`","`vgreduce`, `pvmove`, `pvremove`","`pvmove`, `pvremove`, `vgreduce`"],
+    x:"`pvmove /dev/sdb` copies the data to the other disks. `vgreduce vg0 /dev/sdb` takes the empty disk out of the group. `pvremove /dev/sdb` wipes the LVM label. The volumes stay mounted.", m:"Move out, hand in the keys, take your name off the door." },
+  { id:'lvm-13', o:'1.3', q:"Why does this command fail?",
+    e:"# vgreduce vg0 /dev/sdb\n  Physical volume \"/dev/sdb\" still in use\n# pvs /dev/sdb\n  PV        VG  PSize   PFree\n  /dev/sdb  vg0 <20.00g 5.00g", k:["still in use","<20.00g 5.00g"],
+    c:["The disk still holds data, which `pvmove` has to move first","The disk must be unmounted with `umount /dev/sdb` first","The volume group must be exported with `vgexport` first","The disk's label must be wiped with `pvremove` first"],
+    x:"Only 5 GB of the 20 GB is free, so 15 GB belongs to logical volumes. The other disks in the group need that much free space." },
+  { id:'lvm-14', o:'5.2', q:"Why can't the new volume be created?",
+    e:"# lvcreate -L 5G -n logs vg0\n  Volume group \"vg0\" has insufficient free\n  space (511 extents): 1280 required.", k:["insufficient free","511 extents"],
+    c:["The group has about 2 GB left, and 5 GB was requested","The group already has the largest number of volumes","The name `logs` is already used in the volume group","The volume group must be unmounted before the change"],
+    x:"An extent is 4 MB by default. 511 extents are about 2 GB, and 1280 are 5 GB. Ask for less, or add a disk with `vgextend`." },
+  { id:'lvm-15', o:'5.2', q:"A volume was enlarged by 1 GB, but `df` didn't change. What is missing?",
+    e:"# lvextend -L +1G /dev/vg0/web\n  Logical volume vg0/web successfully resized.\n# df -h /web | tail -1\n/dev/mapper/vg0-web  974M  24K  907M  1% /web\n# lsblk -no FSTYPE /dev/vg0/web\next4", k:["974M","ext4"],
+    c:["`resize2fs /dev/vg0/web`, because the filesystem didn't grow","`vgextend vg0 /web`, because the group didn't grow","`mount -a`, because the volume isn't mounted","`xfs_growfs /web`, because the filesystem is XFS"],
+    x:"The slice is larger, but the filesystem inside it isn't. ext4 uses `resize2fs` with the device, and XFS uses `xfs_growfs` with the mount point.", m:"Add `-r` to `lvextend` and it **r**esizes both." },
+  { id:'lvm-16', o:'1.3', q:"A disk in a virtual machine was enlarged from 50 to 100 GB, and the whole disk is an LVM physical volume. `pvs` still shows 50 GB. What is the next step?",
+    c:["`pvresize /dev/sdb`","`pvcreate /dev/sdb`","`vgextend vg0 /dev/sdb`","`lvextend -l 100%FREE vg0`"],
+    x:"`pvresize` makes LVM notice the new size. Then extend the volume and its filesystem as usual. `pvcreate` is only for disks that aren't physical volumes yet." },
+  { id:'lvm-17', o:'1.3', q:"The disks of the volume group `vg_data` move to another server. Which steps belong to the move?",
+    c:["Unmount, `vgchange -an`, `vgexport`, move, `vgimport`, `vgchange -ay`","Unmount, `vgremove`, move, `vgcreate`, `vgchange -ay`, mount","`vgreduce`, unmount, move, `vgextend`, `vgchange -an`, mount","`vgexport`, `vgchange -an`, move, `vgchange -ay`, `vgimport`"],
+    x:"Deactivate the volumes, then mark the group as exported, so that no system uses it by mistake. On the new server, import it, activate it and mount the volumes. `vgremove` would destroy the group.", m:"`-an` is **a**ctive **n**o, `-ay` is **a**ctive **y**es.",
+    s:"The commands resemble `zpool export` and `zpool import`, which also take care of the unmounting." },
+  { id:'lvm-18', o:'1.3', q:"What does `lvresize` do that `lvextend` and `lvreduce` don't?",
+    c:["It can make a volume larger or smaller, depending on the size","It can change the size of a volume group and its disks","It can shrink XFS filesystems while they're mounted","It can work without any free space in the group"],
+    x:"`lvextend` only grows, and `lvreduce` only shrinks. Many administrators prefer them for that reason: a mistyped size gives an error instead of a smaller volume." },
+  { id:'lvm-19', o:'1.3', w:1, q:"You need storage that survives a disk failure and whose volumes can grow later. You have two empty disks and use `mdadm` and LVM. How do you stack them?",
+    c:["Build a mirror from the disks, then use `/dev/md0` as the physical volume","Build a volume group from the disks, then put a mirror of `mdadm` on top","Create a physical volume on each disk, and rely on the group to copy data","Put one disk in the mirror and the other one in the volume group"],
+    x:"RAID at the bottom protects everything above it: `mdadm --create`, `pvcreate /dev/md0`, `vgcreate`, `lvcreate`. A plain volume group over two disks has no copies, so one failed disk can destroy it. LVM can also make its own mirrors with `lvcreate --type raid1`." },
+
+  { id:'boot-1', o:'1.1', q:"In which order does a Linux server start?",
+    c:["Firmware, GRUB, kernel and initramfs, systemd, default target","GRUB, firmware, systemd, kernel and initramfs, default target","Firmware, kernel and initramfs, GRUB, default target, systemd","Firmware, GRUB, systemd, default target, kernel and initramfs"],
+    x:"Each stage finds and starts the next one. The firmware finds GRUB, and GRUB loads the kernel and the initramfs. The kernel mounts the real root with their help and starts systemd, which starts everything in the default target.", m:"**F**riendly **G**oats **K**ick **S**occer balls **T**oday: **f**irmware, **G**RUB, **k**ernel, **s**ystemd, **t**arget." },
+  { id:'boot-2', o:'2.5', q:"Which systemd target matches the old runlevel 3, a normal server without a desktop?",
+    c:["`multi-user.target`","`graphical.target`","`rescue.target`","`basic.target`"],
+    x:"Runlevel 0 is `poweroff`, 1 is `rescue`, 3 is `multi-user`, 5 is `graphical` and 6 is `reboot`.", m:"1 user for repairs, 3 is many users, 5 has a desktop.",
+    s:"Targets play the part of SMF milestones, such as `svc:/milestone/multi-user`." },
+  { id:'boot-3', o:'2.5', q:"Which pair matches old runlevels with their systemd targets?",
+    c:["0 is `poweroff`, and 6 is `reboot`","0 is `reboot`, and 6 is `poweroff`","1 is `graphical`, and 5 is `rescue`","3 is `rescue`, and 5 is `multi-user`"],
+    x:"`init 0` and `init 6` still work on most systems, because systemd understands them.", m:"**0** means no power. **6** goes around and comes back." },
+  { id:'boot-4', o:'2.5', q:"What is the difference between `systemctl isolate multi-user.target` and `systemctl set-default multi-user.target`?",
+    c:["`isolate` switches now, and `set-default` is for the next boots","`isolate` is for the next boots, and `set-default` switches now","`isolate` stops all users, and `set-default` lets them in again","`isolate` needs a reboot, and `set-default` needs two"],
+    x:"`isolate` starts the target and stops everything that isn't part of it, such as the desktop. `set-default` only changes where the system goes at boot. `systemctl get-default` shows the current choice." },
+  { id:'boot-5', o:'5.2', q:"What is the difference between rescue mode and emergency mode?",
+    c:["Rescue starts the basic system and its mounts, emergency little more than a shell","Emergency starts the basic system and its mounts, rescue little more than a shell","Rescue needs a live USB stick, and emergency needs a network connection","Rescue is for ordinary users, and emergency is for the root user only"],
+    x:"Both ask for root's password. Use rescue when the system itself is fine. Emergency mode needs no other mounts, so it works even when they are the problem. If you start it from GRUB, root is normally still read-only.", m:"Think of rising trouble: rescue, then emergency, then a live USB stick.",
+    s:"Rescue mode is close to `boot -s`, the single-user milestone." },
+  { id:'boot-6', o:'5.2', q:"You want to start a server in rescue mode once, from the GRUB menu. What do you do?",
+    c:["Press `e`, add `systemd.unit=rescue.target` to the `linux` line, press Ctrl+X","Press `e`, add `systemctl rescue` to the `initrd` line, press Ctrl+X","Press `c`, type `set-default rescue.target`, then start the kernel","Press Esc until the firmware opens, and choose the rescue target there"],
+    x:"The change lasts for this boot only. Use `systemd.unit=emergency.target` for emergency mode. Adding `1` or `single` also leads to rescue mode on most systems." },
+  { id:'boot-7', o:'5.2', q:"Fixing a bad `/etc/fstab` line in emergency mode takes four steps. Which order is right?",
+    c:["Remount root as writable, edit the file, test with `mount -a`, reboot","Edit the file, remount root as writable, reboot, test with `mount -a`","Test with `mount -a`, remount root as writable, reboot, edit the file","Remount root as writable, test with `mount -a`, edit the file, reboot"],
+    x:"You can't save the file on a read-only filesystem, so `mount -o remount,rw /` comes first. `mount -a` finds most mistakes before the reboot does. A normal reboot writes everything to disk, so you don't need `sync`.", m:"Unlock, fix, test, leave." },
+  { id:'boot-8', o:'5.2', q:"When should you run `sync` before a server goes down?",
+    c:["Before cutting the power or using the reset button","Before each normal `reboot`, or data is lost","Before each `umount`, or the files are damaged","Never, because the command is only for the clock"],
+    x:"`sync` writes the data that's still in memory to the disks. A normal `reboot` and a clean `umount` do that themselves. It matters when a clean shutdown gets skipped, as on a hung server.", m:"**Sync** before you **sink** it.",
+    s:"The habit of typing `sync; sync; reboot` comes from old Unix systems. It does no harm here." },
+  { id:'boot-9', o:'5.2', q:"A server can't even reach emergency mode, because GRUB is damaged. You start it from a live USB stick. Which order is right?",
+    c:["Mount its root, bind `/dev`, `/proc` and `/sys`, `chroot`, reinstall GRUB","`chroot`, mount its root, reinstall GRUB, bind `/dev`, `/proc` and `/sys`","Reinstall GRUB, `chroot`, mount its root, bind `/dev`, `/proc` and `/sys`","Bind `/dev`, `/proc` and `/sys`, reinstall GRUB, `chroot`, mount its root"],
+    x:"`chroot` needs the installed system to be mounted, and the tools inside need the device files. Mount `/boot` and `/boot/efi` too if they're separate. Then run `grub2-install` on BIOS systems, or reinstall the GRUB packages on UEFI." },
+  { id:'boot-10', o:'5.2', q:"A kernel panic says that no root filesystem could be mounted, right after an update. Which stage of the boot is failing?",
+    c:["The kernel and initramfs stage, before systemd starts","The firmware stage, before the GRUB menu appears","The systemd stage, while services are being started","The login stage, after the default target is reached"],
+    x:"The kernel is running, since it's the one that panics. It needs the initramfs for the storage drivers. Start the previous kernel, then rebuild the initramfs for the new one with `dracut -f` and the kernel's version, or `update-initramfs -u -k` on Debian." },
+  { id:'boot-11', o:'5.2', w:1, q:"The `/data` disk of a server died, and now the server stops in emergency mode at every boot. Users need its other services right now. What do you do?",
+    c:["Comment out the `/data` line in `/etc/fstab`, and boot normally","Reinstall the system on a new disk, and restore everything","Set `emergency.target` as the default, and let users log in","Run `grub2-install`, and boot the previous kernel"],
+    x:"The rest of the system is fine. Only the missing mount stops the boot. Replace the disk afterwards, and add `nofail` to mounts that the server can live without." },
+  { id:'fstab-1', o:'1.3', q:"In which order do the six fields of an `/etc/fstab` line come?",
+    c:["Device, mount point, type, options, dump, pass","Mount point, device, type, options, pass, dump","Device, type, mount point, options, dump, pass","Type, device, mount point, pass, options, dump"],
+    x:"An example is `UUID=3f1c-a2 /data ext4 defaults 0 2`. `findmnt --verify` checks the file for mistakes.", m:"**D**ogs **M**ust **T**ake **O**ur **D**inner **P**lates.",
+    s:"The order in Solaris `/etc/vfstab` is different: it has a device to check as well, and the options come last." },
+  { id:'fstab-2', o:'1.3', q:"Which value belongs in the sixth field of `/etc/fstab` for an XFS data disk, and why?",
+    c:["0, because `fsck` does nothing on XFS","1, because XFS must be checked before `/`","2, because XFS is checked at each mount","6, because it's the number of the field"],
+    x:"0 skips the check, 1 is for the root filesystem and 2 is for the others, such as ext4 disks. XFS replays its log when it's mounted. To repair it, unmount it and run `xfs_repair`.", m:"**P** is for **p**ass, the last of Dogs Must Take Our Dinner **P**lates." },
+  { id:'boot-12', o:'5.2', w:1, q:"At which stage do you start looking when a server shows its GRUB menu, loads a kernel, and then one service keeps it from reaching the login prompt?",
+    c:["The systemd stage, with rescue mode and `journalctl -b`","The firmware stage, with the boot order in the BIOS","The GRUB stage, with a live USB stick and `grub2-install`","The kernel stage, with a new initramfs from `dracut -f`"],
+    x:"Everything up to systemd works, so the earlier stages are fine. In rescue mode, look for the unit that hangs or fails, and disable it until it's fixed. Finding the last stage that works saves a lot of time." },
+  // Package management, RHEL and Debian families side by side
+  { id:'pkg-1', o:'2.4', q:"On Debian or Ubuntu, which command shows which installed package the file `/usr/bin/ssh` belongs to?",
+    c:["`dpkg -S /usr/bin/ssh`","`dpkg -L /usr/bin/ssh`","`dpkg -l /usr/bin/ssh`","`apt show /usr/bin/ssh`"],
+    x:"`dpkg -S` searches the installed packages for a file. `rpm -qf` does the same on RHEL.", m:"`-S` is for **s**earch, `-L` is for **l**ist of files.",
+    s:"`pkg search -l /usr/bin/ssh` is the Solaris 11 way." },
+  { id:'pkg-2', o:'2.4', q:"Which command lists every file that the installed package `openssh-client` put on an Ubuntu system?",
+    c:["`dpkg -L openssh-client`","`dpkg -S openssh-client`","`dpkg -i openssh-client`","`dpkg -s openssh-client`"],
+    x:"`-L` takes a package and lists its files. `-S` takes a file and finds its package. `-s` shows the status, and `-i` installs a `.deb` file.", m:"Capital **L** is a **l**ong list of files." },
+  { id:'pkg-3', o:'2.4', q:"Which command lists the files of the installed package `chrony` on a RHEL system?",
+    c:["`rpm -ql chrony`","`rpm -qf chrony`","`rpm -qa chrony`","`rpm -qi chrony`"],
+    x:"`-qf` takes a file and names its package. `-qa` lists installed packages, and `-qi` shows details such as the version and the vendor.", m:"`q` is for **q**uery. Then `l` is **l**ist, `f` is which **f**ile, `a` is **a**ll, `i` is **i**nfo.",
+    s:"It's `pkg contents chrony` on Solaris 11." },
+  { id:'pkg-4', o:'2.4', q:"Which command lists only the configuration files of the installed package `httpd`?",
+    c:["`rpm -qc httpd`","`rpm -qd httpd`","`rpm -ql httpd`","`rpm -qR httpd`"],
+    x:"`-qd` lists the documentation, `-ql` all of the files, and `-qR` what the package requires.", m:"`c` is for **c**onfiguration, `d` is for **d**ocumentation." },
+  { id:'pkg-5', o:'2.4', q:"You downloaded `agent.rpm` and want to see its files before you install it. Which command do you use?",
+    c:["`rpm -qpl agent.rpm`","`rpm -ql agent.rpm`","`rpm -ivh agent.rpm`","`rpm -qf agent.rpm`"],
+    x:"Without `-p`, `rpm` looks for an installed package of that name. For a `.deb` file, use `dpkg -c agent.deb`.", m:"`-p` is for a **p**ackage file that isn't installed yet." },
+  { id:'pkg-6', o:'2.4', q:"On Ubuntu, which command finds the package that would provide the file `bin/dig`, even if it isn't installed?",
+    c:["`apt-file search bin/dig`","`dpkg -S '*/bin/dig'`","`apt list --all bin/dig`","`dpkg -L --all bin/dig`"],
+    x:"`dpkg -S` knows only installed packages. Install `apt-file` and run `apt-file update` once first. On RHEL, `dnf provides '*/bin/dig'` needs no extra tool." },
+  { id:'pkg-7', o:'2.4', q:"What is the difference between `apt remove nginx` and `apt purge nginx`?",
+    c:["`purge` also deletes the package's system-wide configuration files","`purge` also deletes the packages that nobody needs anymore","`remove` also deletes the package's system-wide configuration files","`remove` only works for packages that are no longer running"],
+    x:"After `remove`, `dpkg -l` shows the package with `rc`: removed, configuration still there. `apt autoremove` deletes dependencies that are no longer needed.", m:"**P**urge deletes the **p**references too." },
+  { id:'pkg-8', o:'2.4', q:"Someone changed files that belong to the package `sudo` on a RHEL server. Which command shows which files differ from the original?",
+    c:["`rpm -V sudo`","`rpm -qi sudo`","`dnf info sudo`","`dnf check-update sudo`"],
+    x:"No output means that nothing changed. `S` is a different size, `5` a different checksum and `T` a different time. `debsums` does this on Debian.", m:"`-V` is for **v**erify.",
+    s:"The Solaris 11 command is `pkg verify sudo`." },
+  { id:'pkg-9', o:'2.4', q:"What does `rc` at the start of this line tell you?",
+    e:"$ dpkg -l | grep nginx\nrc  nginx  1.24.0-2  amd64  web server", k:["rc"],
+    c:["The package was removed, but its configuration files remain","The package is running, and its service is configured","The package is a release candidate and not for production","The package was requested, but its download failed"],
+    x:"A package that is installed properly shows `ii`. Run `apt purge nginx` to delete what's left.", m:"`r` is for **r**emoved, `c` is for **c**onfiguration." },
+  { id:'pkg-10', o:'2.4', q:"On a RHEL server, a routine `dnf upgrade` must not change the kernel this time. Which command does that?",
+    c:["`dnf upgrade --exclude='kernel*'`","`dnf upgrade --disablerepo='kernel*'`","`dnf remove 'kernel*' && dnf upgrade`","`dnf downgrade 'kernel*'`"],
+    x:"To keep a version for longer, use `dnf versionlock`, which comes with a plugin, or an `exclude=` line in `/etc/dnf/dnf.conf`. Debian uses `apt-mark hold`. Don't forget to lift it, since old kernels miss security fixes." },
+  { id:'pkg-11', o:'2.4', q:"Which command shows the repositories that are turned on and off on a RHEL system?",
+    c:["`dnf repolist --all`","`dnf list --all`","`dnf repoquery --all`","`rpm -qa`"],
+    x:"Without `--all`, you see only the ones that are on. Their files are in `/etc/yum.repos.d/`. On Debian and Ubuntu, look in `/etc/apt/sources.list` and `/etc/apt/sources.list.d/`." },
+  { id:'pkg-12', o:'2.4', q:"You have a file `agent.deb` that needs other packages. Which command installs it together with them?",
+    c:["`apt install ./agent.deb`","`dpkg -i agent.deb`","`apt install agent.deb`","`dpkg --unpack agent.deb`"],
+    x:"The `./` tells `apt` that this is a file and not a package name. `dpkg -i` doesn't fetch dependencies, so you'd have to run `apt --fix-broken install` afterwards.", m:"`dpkg` and `rpm` handle one file. `apt` and `dnf` also bring its friends." },
+  { id:'pkg-13', o:'2.4', q:"Which tool belongs to which family?",
+    c:["`zypper` is used on openSUSE, and `pacman` on Arch Linux","`zypper` is used on Arch Linux, and `pacman` on openSUSE","`zypper` is used on Debian, and `pacman` on Fedora","`zypper` is used on Fedora, and `pacman` on Debian"],
+    x:"openSUSE uses RPM packages, as RHEL and Fedora do, but with `zypper` in place of `dnf`. Arch has its own package format." },
+  { id:'pkg-14', o:'2.4', q:"Which command installs everything for a server role, such as the group `Development Tools`, on a RHEL system?",
+    c:["`dnf group install 'Development Tools'`","`dnf install --all 'Development Tools'`","`rpm -ivh 'Development Tools'`","`dnf module list 'Development Tools'`"],
+    x:"`dnf group list` shows the groups. On Debian and Ubuntu, a package such as `build-essential` pulls in the compiler and other tools." },
+  { id:'pkg-15', o:'2.4', w:1, q:"`apt install` can't find a package, although its repository was added to `/etc/apt/sources.list.d/` a minute ago. What did you probably skip?",
+    c:["`apt update`, which loads the new repository's package list","`apt upgrade`, which installs the repository on the system","`dpkg --configure -a`, which finishes half-installed packages","`apt autoremove`, which clears the old package list"],
+    x:"`apt` searches its local copy of the lists. If `apt update` reports an error for the new repository, check its address and its signing key.", m:"**Up**date the list, then **up**grade the software. `d` comes before `g`." },
+  { id:'pkg-16', o:'2.4', w:1, q:"`/var` is filling up on an Ubuntu server, and `/var/cache/apt/archives` holds several gigabytes. What is a safe way to get the space back?",
+    c:["Run `apt clean`, which deletes the downloaded package files","Run `apt autoremove --purge`, which deletes the package cache","Delete `/var/lib/dpkg`, which holds the downloaded packages","Delete `/var/cache`, and install the packages again"],
+    x:"The installed programs don't need those files. `/var/lib/dpkg` is the database of installed packages, so never delete it. On RHEL, the command is `dnf clean packages`." },
+  // PAM failure tracking and account lockouts
+  { id:'pam-1', o:'5.4', q:"On a host using `pam_faillock`, which command displays only the failed authentication records for alex while preserving the tally?",
+    c:["`faillock --user alex`","`faillock --user alex --reset`","`lastb alex`","`passwd -S alex`"],
+    x:"Without `--reset`, `faillock` reads the tally. `lastb` reads a separate login history, and `passwd -S` reports password status." },
+  { id:'pam-2', o:'3.4', k:["fail_interval = 300","unlock_time = 900"], q:"Under this `pam_faillock` policy for an ordinary local account, how long is the failure counting window and how long does a resulting lock last, in that order?",
+    e:"/etc/security/faillock.conf\ndeny = 4\nfail_interval = 300\nunlock_time = 900",
+    c:["5 minutes and 15 minutes","15 minutes and 5 minutes","4 minutes and 15 minutes","5 minutes and 4 minutes"],
+    x:"`fail_interval` and `unlock_time` are in seconds. The first sets the counting window and the second sets the lock duration. `deny` is a failure count." },
+  { id:'pam-3', o:'3.1', q:"A PAM authentication stack uses `pam_faillock.so` only in its auth phase. Which argument clears prior failures after a successful authentication for an unlocked account?",
+    c:["`authsucc`","`preauth`","`authfail`","`silent`"],
+    x:"`authsucc` clears the tally after success so unrelated failures do not accumulate. `preauth` checks the lock and `authfail` records a failed authentication. `silent` controls messages." },
+  { id:'pam-4', o:'5.4', q:"A server uses `pam_faillock`. Its tally directory is `/run/faillock` on a `tmpfs` mount. Why did the failure records disappear after a reboot?",
+    c:["The tally was on volatile storage","The journal rotated its audit files","PAM reset every password at boot","The failure window expired at boot"],
+    x:"A `tmpfs` loses its contents across boots. The location of the tally files determines whether they persist. Journal retention is independent." },
+  { id:'pam-5', o:'3.4', q:"SSSD supplies directory accounts and a central server enforces their lockout policy. Which `faillock.conf` setting limits `pam_faillock` tracking to accounts in `/etc/passwd`?",
+    c:["`local_users_only`","`even_deny_root`","`audit`","`silent`"],
+    x:"`local_users_only` avoids maintaining a second local failure tally for directory users. The other settings concern root lockout, logging or messages." },
+  { id:'pam-6', o:'5.4', k:["unlock_time = 0"], q:"A locked local user still cannot sign in after a day. The `pam_faillock` tally persists, the host has stayed online and no one has reset it. What does the zero in this policy mean?",
+    e:"deny = 5\nfail_interval = 600\nunlock_time = 0",
+    c:["The lock has no automatic timeout","The failure counter is disabled","The lock lasts for one counting window","The next correct password clears the lock"],
+    x:"`unlock_time = 0` disables timed unlocking. An administrator can clear the tally after verifying the user. The counting window does not set the lock duration." },
+];
+
+// ── Study guides ──────────────────────────────────────────────────────────────
+//   read    parts to read: a heading (h), then text (p), a table (t, first row is the header) or a sketch (e)
+//   orders  drills: steps in the right order, each with the reason it comes there
+//   qs      question ids, easiest first
+const GUIDES = [
+  { id:'raid', t:'RAID with mdadm', o:'1.3, 5.2', lab:'L13',
+    sum:'Read `/proc/mdstat`, and swap a failed disk without losing data.',
+    read:[
+      { h:'The idea', p:["`mdadm` joins several disks into one device, such as `/dev/md0`. If a disk fails, the array keeps working.","The array is only a bare device. You still run `mkfs` on it, mount it and add it to `/etc/fstab`."] },
+      { h:'Which level survives what', t:[["Level","Disks that may fail","Space you get from 4 disks"],["0, stripe","None","4"],["1, mirror","All but one","1"],["5, parity","1","3"],["6, double parity","2","2"],["10, striped mirrors","1, or more if they're in different pairs","2"]], m:"RAID **0**: **zero** disks may fail." },
+      { h:'Read /proc/mdstat', e:"md0 : active raid1 sdb1[1](F) sda1[0]\n  203776 blocks super 1.2 [2/1] [U_]",
+        p:["`[2/1]` means 2 disks wanted, 1 working.","`[U_]` has one spot per slot. `U` is up. `_` is failed, missing or still being rebuilt.","`(F)` is failed, and `(S)` is a spare. A `recovery` line with a percentage means a rebuild is running.","`[UU]` is healthy. `[U_]` still works, but without a safety net."], m:"`_` is a gap, like a missing tooth." },
+      { h:'The commands, next to ZFS', t:[["Job","mdadm","ZFS"],["Create a mirror","`mdadm --create`","`zpool create`"],["Quick check","`cat /proc/mdstat`","`zpool status -x`"],["Details","`mdadm --detail /dev/md0`","`zpool status -v`"],["Take a disk out","`--fail`, then `--remove`","`zpool offline`"],["Put a new disk in","`--add`","`zpool replace`"],["Stop the array","`mdadm --stop`","`zpool export`"]] },
+      { h:'Create a mirror', e:"mdadm --create /dev/md0 --level=1 \\\n  --raid-devices=2 /dev/sdb1 /dev/sdc1\nmkfs.ext4 /dev/md0\nmount /dev/md0 /data\nmdadm --detail --scan >> /etc/mdadm.conf", p:["On Debian and Ubuntu, the file is `/etc/mdadm/mdadm.conf`. It keeps the array's name the same after a reboot."] },
+    ],
+    orders:[
+      { t:'Replace a dying disk', s:[["`mdadm /dev/md0 --fail /dev/sdb1`","`mdadm` refuses to remove a disk that is in use, so mark it as failed."],["`mdadm /dev/md0 --remove /dev/sdb1`","Now the array lets go of the disk."],["Swap the disk and partition the new one","The new partition must be at least as large as the old one."],["`mdadm /dev/md0 --add /dev/sdb1`","This starts the rebuild."],["`cat /proc/mdstat` until it shows `[UU]`","You're protected again only when the rebuild has finished."]], m:"**F**ix **R**AID **A**lready: **f**ail, **r**emove, **a**dd." },
+      { t:'Create a mirror and use it', s:[["`mdadm --create /dev/md0 --level=1 ...`","Everything else needs the array to exist."],["`mkfs.ext4 /dev/md0`","An array has no filesystem of its own."],["`mount /dev/md0 /data`","Only a device with a filesystem can be mounted."],["Copy files to `/data`","Before the mount, they would land on the root disk."]] },
+    ],
+    qs:['raid-1','raid-2','raid-3','raid-4','raid-5','125','raid-6','raid-10','1.3-15','1.3-21','guide-12','raid-7','1.3-16','raid-9','1.3-37','raid-8','5.2-29','5.2-30','5.2-31','raid-11','1.3-29','1.3-26','1.3-20','raid-12','5.2-32','lvm-19'] },
+  { id:'lvm', t:'LVM, layer by layer', o:'1.3', lab:'L2',
+    sum:'Build, grow, shrink and remove storage, and know which step goes first.',
+    read:[
+      { h:'Three layers', e:"files\nfilesystem        mkfs, mount\nlogical volume    lv...  the slice\nvolume group      vg...  the pizza\nphysical volume   pv...  the dough\ndisk", p:["Each layer is made out of the one below it. That's why the order matters: you can't slice a pizza that doesn't exist yet."], m:"**P**izza is **V**ery **L**ovely: **P**V, **V**G, **L**V." },
+      { h:'Which way to work', t:[["Job","Direction","Why"],["Create","Bottom up","Each layer needs the one below"],["Grow","Bottom up","A layer can only use space that the one below has"],["Shrink","Top down","Cut the volume first, and you cut off live data"],["Remove","Top down","A layer that's in use can't be removed"]], m:"More goes up, less goes down.", p:["XFS can grow but not shrink this way. Back up, create a smaller volume and restore."] },
+      { h:'All of the commands', t:[["Job","Disk (pv)","Pool (vg)","Slice (lv)"],["Create","`pvcreate`","`vgcreate`","`lvcreate`"],["List","`pvs`","`vgs`","`lvs`"],["Details","`pvdisplay`","`vgdisplay`","`lvdisplay`"],["Grow","`pvresize`","`vgextend`","`lvextend`"],["Shrink","`pvresize`","`vgreduce`","`lvreduce`"],["On, off","","`vgchange`","`lvchange`"],["Remove","`pvremove`","`vgremove`","`lvremove`"]], p:["`pvmove` empties a disk. `vgexport` and `vgimport` move a group to another server. `lvresize` both grows and shrinks. `pvscan`, `vgscan` and `lvscan` search for what exists."] },
+      { h:'The ends of the commands', p:["`-L 20G` is a size. `-l 100%FREE` is a share of the space.","`-L +10G` adds 10 GB. `-L 10G` makes the total 10 GB.","`lvextend -r` also grows the filesystem. Without it, run `xfs_growfs /data` for XFS or `resize2fs /dev/vg0/data` for ext4."], m:"`-r` is for **r**esize the filesystem too." },
+    ],
+    orders:[
+      { t:'Create: from an empty disk to files', s:[["`pvcreate /dev/sdb`","It labels the disk for LVM. A group is built from labeled disks."],["`vgcreate vg0 /dev/sdb`","It makes the pool. Volumes are cut from a pool."],["`lvcreate -L 10G -n data vg0`","It cuts a slice. A filesystem needs something to sit on."],["`mkfs.xfs /dev/vg0/data`","An empty volume can't be mounted."],["`mount /dev/vg0/data /data`","Last of all, users can store files."]], m:"**P**izza is **V**ery **L**ovely, then make it and mount it." },
+      { t:'Grow: the group is full, and you have a new disk', s:[["`pvcreate /dev/sdc`","Prepare the disk at the bottom layer."],["`vgextend vg0 /dev/sdc`","The pool gets the disk's space. The volume couldn't grow without it."],["`lvextend -L +10G /dev/vg0/data`","The slice grows into the pool's free space."],["`xfs_growfs /data`","The filesystem can only fill a volume that has already grown."]], m:"More goes up: disk, pool, slice, filesystem." },
+      { t:'Shrink: make an ext4 volume smaller', s:[["Make a backup","Shrinking is risky, and a typo can destroy the filesystem."],["`umount /data`","ext4 can't shrink while it's mounted."],["`e2fsck -f /dev/vg0/data`","`resize2fs` refuses to shrink a filesystem that wasn't just checked."],["`resize2fs /dev/vg0/data 5G`","Move the data inside the new border first."],["`lvreduce -L 5G /dev/vg0/data`","Only now is the end of the volume empty."],["`mount /dev/vg0/data /data`","Everything fits, so users can come back."]], m:"Less goes down: toppings first, then trim the slice." },
+      { t:'Remove everything', s:[["`umount /data`","A mounted volume is in use. Remove its line in `/etc/fstab` too."],["`lvremove /dev/vg0/data`","The slice goes before the pizza."],["`vgremove vg0`","The group lets go of its disks."],["`pvremove /dev/sdb`","The label can only go when no group uses the disk."]], m:"Building is P, V, L. Taking apart is L, V, P." },
+      { t:'Take one disk out of a group', s:[["`pvmove /dev/sdb`","The data has to move to the other disks first."],["`vgreduce vg0 /dev/sdb`","An empty disk can leave the group."],["`pvremove /dev/sdb`","Wipe the label last, when no group needs it."]], m:"Move out, hand in the keys, take your name off the door." },
+    ],
+    qs:['lvm-1','lvm-2','122','lvm-5','lvm-3','lvm-4','lvm-7','1.3-06','lvm-6','121','lvm-8','1.3-33','1.3-34','lvm-15','lvm-14','lvm-9','lvm-10','1.3-14','lvm-11','1.3-07','lvm-12','lvm-13','lvm-16','lvm-18','1.3-17','lvm-17','1.3-38','lvm-19'] },
+  { id:'boot', t:'Boot and recovery', o:'1.1, 2.5, 5.2', lab:'L10',
+    sum:'Know the stages of a boot, the targets, and how to get back in.',
+    read:[
+      { h:'The boot, stage by stage', t:[["Stage","Its job","If it fails"],["Firmware","Tests hardware, finds the boot disk","No boot device"],["GRUB","Shows the menu, loads the kernel","`grub>` or `grub rescue>`"],["Kernel and initramfs","Find the drivers and mount root","Kernel panic, or a `dracut` shell"],["systemd","Mounts `/etc/fstab`, starts services","Emergency mode"],["Default target","The end state, such as a server or a desktop","A service fails or hangs"]], m:"**F**riendly **G**oats **K**ick **S**occer balls **T**oday: **f**irmware, **G**RUB, **k**ernel, **s**ystemd, **t**arget.", p:["Find the last stage that worked, and start looking at the next one."] },
+      { h:'Read a line of /etc/fstab', e:"UUID=3f1c-a2 /data ext4 defaults,nofail 0 2", t:[["Field","Here","Meaning"],["Device","`UUID=3f1c-a2`","What to mount. `blkid` shows UUIDs"],["Mount point","`/data`","Where to mount it"],["Type","`ext4`","The filesystem"],["Options","`defaults,nofail`","`nofail`: boot even if it's missing"],["Dump","`0`","An old backup tool, leave it at 0"],["Pass","`2`","Order of the check at boot"]], p:["Pass 1 is for `/`, 2 is for other filesystems, and 0 skips the check. XFS gets 0, because `fsck` does nothing on it. Its own tool is `xfs_repair`."], m:"**D**ogs **M**ust **T**ake **O**ur **D**inner **P**lates: **d**evice, **m**ount point, **t**ype, **o**ptions, **d**ump, **p**ass." },
+      { h:'Runlevels and targets', t:[["Old","Target","What you get"],["0","`poweroff`","Off"],["1","`rescue`","Repairs, one user"],["3","`multi-user`","A server without a desktop"],["5","`graphical`","A desktop"],["6","`reboot`","Restart"]], p:["`systemctl get-default` shows where the system goes at boot, and `systemctl set-default multi-user.target` changes that.","`systemctl isolate rescue.target` switches right now.","Targets are cousins of SMF milestones in Solaris."], m:"**0** means no power. 1 user, 3 is many, 5 has a desktop. **6** goes around and comes back." },
+      { h:'Recovery, from mild to desperate', t:[["Way in","What you have","How to get there"],["Older kernel","The normal system","Pick it in the GRUB menu"],["Rescue","Disks mounted, few services","Boot option, see below"],["Emergency","A root shell, maybe with `/` read-only","Boot option, see below"],["Initramfs shell","The real root under `/sysroot`","`rd.break` on RHEL, as a boot option"],["Live USB","Another system, then `chroot`","Start from the stick"]], p:["To add an option for one boot, press `e` in the GRUB menu, add it to the line that starts with `linux`, and press Ctrl+X.","The options are `systemd.unit=rescue.target` and `systemd.unit=emergency.target`. In a running system, `systemctl rescue` and `systemctl emergency` switch right away."] },
+      { h:'Do you need sync?', p:["Not before a normal `reboot` or after a clean `umount`. Both write everything to disk.","Run it when you're about to skip the clean shutdown, by cutting the power or using the reset button."], m:"**Sync** before you **sink** it." },
+    ],
+    orders:[
+      { t:'How a server starts', s:[["Firmware (BIOS or UEFI)","It's the first code that runs, and it finds the boot disk."],["GRUB","It loads the kernel and the initramfs into memory."],["Kernel, with the initramfs","It needs the drivers in the initramfs to reach the real root."],["systemd","It's the first process, PID 1, and it lives on the real root."],["Default target","systemd starts what this target needs, and then you can log in."]], m:"**F**riendly **G**oats **K**ick **S**occer balls **T**oday." },
+      { t:'Fix a bad line in /etc/fstab', s:[["`mount -o remount,rw /`","Root is read-only in this case, so you couldn't save the file."],["Correct the line in `/etc/fstab`","This is the repair itself."],["`mount -a`","It tests the file while you can still fix it."],["`reboot`","A normal reboot also writes everything to disk, so you don't need `sync`."]], m:"Unlock, fix, test, leave. `-o` is for **o**ptions, and `-r` means **r**ead-only." },
+      { t:'Reset a lost root password on RHEL', s:[["Add `rd.break` to the `linux` line in GRUB","It stops in the initramfs, before anyone asks for a password."],["`mount -o remount,rw /sysroot`","The real root is mounted there, but read-only."],["`chroot /sysroot`","Otherwise you'd change the password of the initramfs."],["`passwd root`","Now it changes the real one."],["`touch /.autorelabel`","`passwd` rewrote `/etc/shadow` without its SELinux label. Skip this, and the login may fail."],["`exit` twice","The boot goes on. Relabeling can take a few minutes."]] },
+      { t:'Repair GRUB from a live USB stick', s:[["Start from the stick","The installed system can't start by itself."],["`mount /dev/sda2 /mnt`","Mount the installed root first, then `/boot` if it's separate."],["Bind `/dev`, `/proc` and `/sys` under `/mnt`","The tools need them, and after `chroot` you can't reach the originals."],["`chroot /mnt`","From now on, commands work on the installed system."],["`grub2-install /dev/sda`","This is for BIOS systems. On UEFI, reinstall the GRUB packages."],["`exit`, then `reboot` without the stick","Test the repair."]] },
+    ],
+    qs:['boot-1','101','boot-2','boot-3','244','boot-4','1.1-12','boot-5','boot-6','1.1-11','boot-8','513','boot-7','5.2-09','fstab-1','1.3-13','fstab-2','123','boot-11','515','1.1-15','5.2-34','boot-10','5.2-21','114','1.2-16','5.2-20','5.2-12','boot-9','2.5-14','2.5-15','5.5-20','boot-12'] },
+  { id:'pkg', t:'Packages: dnf, rpm, apt, dpkg', o:'2.4', lab:'',
+    sum:'Find the right command for the job on both families.',
+    read:[
+      { h:'Two levels', p:["`rpm` and `dpkg` work on one package file or on what's installed. They don't download anything.","`dnf` and `apt` use repositories and also bring the packages that yours depends on. They call the lower level for you."], m:"`rpm` and `dpkg` handle one package. `dnf` and `apt` also bring its friends." },
+      { h:'Same job, two families', t:[["Job","RHEL, Fedora","Debian, Ubuntu"],["Install","`dnf install x`","`apt install x`"],["Refresh the lists","automatic","`apt update`"],["Update all","`dnf upgrade`","`apt upgrade`"],["Search","`dnf search x`","`apt search x`"],["Details","`dnf info x`","`apt show x`"],["Install a file","`dnf install ./x.rpm`","`apt install ./x.deb`"],["Remove","`dnf remove x`","`apt remove x`"],["Keep a version","`dnf versionlock add x`","`apt-mark hold x`"],["Undo","`dnf history undo last`","no single command"]] },
+      { h:'Ask about packages', t:[["Question","rpm","dpkg"],["What's installed?","`rpm -qa`","`dpkg -l`"],["Who owns a file?","`rpm -qf FILE`","`dpkg -S FILE`"],["Which files does it have?","`rpm -ql x`","`dpkg -L x`"],["What's in this file?","`rpm -qpl x.rpm`","`dpkg -c x.deb`"],["Was it changed?","`rpm -V x`","`dpkg -V x`"]], p:["Who would provide a missing file? Use `dnf provides '*/bin/dig'` or `apt-file search bin/dig`."], m:"`rpm -q` is for **q**uery: **l**ist, **f**ile, **a**ll, **i**nfo, **c**onfiguration. `dpkg -S` is for **s**earch." },
+    ],
+    orders:[
+      { t:'Build a program from source', s:[["`tar -xf app.tar.gz`, then `cd app`","You need the files before you can build them."],["`./configure`","It checks the system and writes the Makefile."],["`make`","It compiles the program, following the Makefile."],["`make install`","It copies the finished program into place, so it usually needs root."]], m:"Check, build, install." },
+      { t:'Install from a new repository on Ubuntu', s:[["Save the signing key in `/etc/apt/keyrings`","The repository's entry will point to this file."],["Add the repository in `/etc/apt/sources.list.d`, with `signed-by`","Now `apt` knows where to look and which key to trust."],["`apt update`","It loads the list of packages from the new repository."],["`apt install x`","`apt` can only find what's in its lists."]] },
+    ],
+    qs:['2.4-16','231','pkg-1','pkg-3','pkg-2','pkg-4','2.4-14','pkg-6','pkg-5','pkg-12','guide-4','pkg-7','pkg-9','pkg-8','232','pkg-10','2.4-15','pkg-11','2.4-06','pkg-13','pkg-14','2.4-08','234','2.4-19','2.4-07','2.4-20','2.4-21','pkg-15','pkg-16','2.4-24','2.4-25'] },
 ];
 
 // ── Hands-on labs ─────────────────────────────────────────────────────────────
@@ -2754,11 +3054,11 @@ const LABS = [
     do:["Create a group `web` with GID 3100, and the users `ana` and `ben` with home directories and Bash. Add both to `web`.","Make `/srv/web` belong to the group `web`. New files in it must take that group.","People outside the group get no access. Members must not delete each other's files.","Make `ben` change password at the next login."],
     check:"id ana; id ben\nstat -c '%A %a %G' /srv/web     # drwxrws--T 3770 web\nchage -l ben | head -2",
     sol:"groupadd -g 3100 web\nuseradd -m -s /bin/bash -G web ana\nuseradd -m -s /bin/bash -G web ben\nmkdir -p /srv/web\nchgrp web /srv/web\nchmod 3770 /srv/web      # 2 = setgid, 1 = sticky\nchage -d 0 ben" },
-  { id:'L2', t:'LVM: build it, then grow it', o:'1.3', need:'A VM with two spare empty disks, here vdb and vdc. Check the names with lsblk first, because this erases them.',
+  { id:'L2', tested:true, t:'LVM: build it, then grow it', o:'1.3', need:'A VM with two spare empty disks, here vdb and vdc. Check the names with lsblk first, because this erases them.',
     do:["Create the volume group `vg_lab` on the first disk, with a 500 MiB logical volume `lv_data`.","Put XFS on it and mount it at `/data`, now and at every boot, by UUID.","Add the second disk to the group and grow `lv_data` by 1 GiB without unmounting it."],
     check:"vgs vg_lab       # 2 PVs\ndf -h /data      # about 1.5G\numount /data && mount -a && findmnt /data",
     sol:"pvcreate /dev/vdb\nvgcreate vg_lab /dev/vdb\nlvcreate -L 500M -n lv_data vg_lab\nmkfs.xfs /dev/vg_lab/lv_data\nmkdir -p /data\nuuid=$(blkid -s UUID -o value /dev/vg_lab/lv_data)\necho \"UUID=$uuid /data xfs defaults,nofail 0 0\" >> /etc/fstab\nsystemctl daemon-reload\nmount -a\n\npvcreate /dev/vdc\nvgextend vg_lab /dev/vdc\nlvextend -r -L +1G /dev/vg_lab/lv_data" },
-  { id:'L3', t:'A service with a timer', o:'2.5', need:'Any systemd VM, as root',
+  { id:'L3', tested:true, t:'A service with a timer', o:'2.5', need:'Any systemd VM, as root',
     do:["Write `/usr/local/bin/disk-report` so that it adds the date and `df -h /` to `/var/log/disk-report.log`.","Create a service that runs it once, and a timer that starts it every day at 06:30.","A run missed while the machine was off must happen at the next boot."],
     check:"systemctl start disk-report.service\ntail /var/log/disk-report.log\nsystemctl list-timers disk-report.timer",
     sol:"cat > /usr/local/bin/disk-report <<'EOF'\n#!/bin/bash\n{ date; df -h /; } >> /var/log/disk-report.log\nEOF\nchmod +x /usr/local/bin/disk-report\n\ncat > /etc/systemd/system/disk-report.service <<'EOF'\n[Unit]\nDescription=Daily disk report\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/disk-report\nEOF\n\ncat > /etc/systemd/system/disk-report.timer <<'EOF'\n[Unit]\nDescription=Run the disk report daily\n[Timer]\nOnCalendar=*-*-* 06:30:00\nPersistent=true\n[Install]\nWantedBy=timers.target\nEOF\n\nsystemctl daemon-reload\nsystemctl enable --now disk-report.timer" },
@@ -2770,7 +3070,7 @@ const LABS = [
     do:["Create a key on the second machine and use it to log in to the VM.","Turn off password logins and root logins on the VM.","Test in a new session before you close the one you have."],
     check:"sudo sshd -T | grep -Ei '^(passwordauthentication|permitrootlogin)'\nssh -o PubkeyAuthentication=no user@vm     # must be refused",
     sol:"# on the second machine\nssh-keygen -t ed25519\nssh-copy-id user@vm\n\n# on the VM\nsudo tee /etc/ssh/sshd_config.d/01-hardening.conf <<'EOF'\nPasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin no\nEOF\nsudo sshd -t                     # no output means it's valid\nsudo systemctl reload sshd       # the unit is ssh on Ubuntu" },
-  { id:'L6', t:'Back up, break and restore', o:'1.6', need:'Any Linux VM, as root',
+  { id:'L6', tested:true, t:'Back up, break and restore', o:'1.6', need:'Any Linux VM, as root',
     do:["Make a compressed archive of `/etc` in `/root`, and list what is in it.","Delete `/etc/motd` (create it first if it doesn't exist).","Restore only that file, with its original owner and permissions."],
     check:"tar -tzf /root/etc.tar.gz | wc -l\nls -l /etc/motd",
     sol:"touch /etc/motd\ntar -czpf /root/etc.tar.gz -C / etc\ntar -tzf /root/etc.tar.gz | less\nrm /etc/motd\ntar -xzpf /root/etc.tar.gz -C / etc/motd" },
@@ -2798,6 +3098,10 @@ const LABS = [
     do:["Create the data: `mkdir src restore && echo ready > src/status`","Archive `src`, then restore it under `restore` without touching the original.","Prove that the restored file is identical, byte for byte."],
     check:"find restore -type f             # restore/src/status",
     sol:"tar -cf backup.tar src\ntar -xf backup.tar -C restore\ncmp src/status restore/src/status && echo verified" },
+  { id:'L13', tested:true, t:'RAID: build, break and fix a mirror', o:'1.3, 5.2', need:'A throwaway Linux VM with `mdadm`, as root, without a `/dev/md0` of its own. The disks are only files, so no spare disk is needed.',
+    do:["Create three files of 200 MB and turn them into disks with `losetup`.", "Build the mirror `/dev/md0` from two of them. Put ext4 on it, mount it at `/mirror` and save a file there.", "Mark one disk as failed. Find the `(F)` and the `_` in `/proc/mdstat`, and check that the file is still there.", "Replace the failed disk with the third one, and watch the array get back to `[UU]`.", "Take everything apart again."],
+    check:"cat /proc/mdstat                 # [2/2] [UU]\nmdadm --detail /dev/md0          # State : clean\ncat /mirror/note                 # still here",
+    sol:"mkdir -p /root/mirror && cd /root/mirror\ntruncate -s 200M d1.img d2.img d3.img\nA=$(losetup -f --show d1.img)\nB=$(losetup -f --show d2.img)\nC=$(losetup -f --show d3.img)\necho $A $B $C\n\n# Build it\nmdadm --create /dev/md0 --level=1 --raid-devices=2 $A $B\nmkfs.ext4 /dev/md0\nmkdir -p /mirror && mount /dev/md0 /mirror\necho \"still here\" > /mirror/note\ncat /proc/mdstat\n\n# Break it\nmdadm /dev/md0 --fail $B\ncat /proc/mdstat\ncat /mirror/note\n\n# Fix it\nmdadm /dev/md0 --remove $B\nmdadm /dev/md0 --add $C\nmdadm --wait /dev/md0\ncat /proc/mdstat\n\n# Clean up\numount /mirror\nmdadm --stop /dev/md0\nmdadm --zero-superblock $A $C\nlosetup -d $A $B $C\nrm -r /root/mirror" },
 ];
 
 // ── Exam outline (weights from CompTIA's XK0-006 objectives) ──────────────────
@@ -2903,7 +3207,7 @@ function record(q, ok) {
 }
 
 // ── Screens ───────────────────────────────────────────────────────────────────
-let view = 'home', done = null, sure = false;
+let view = 'home', done = null, sure = false, open = null, drill = null;
 function show(v) { view = v; sure = false; draw(); scrollTo(0, 0); }
 
 function home() {
@@ -2925,12 +3229,16 @@ function home() {
   <h2>Focused drills</h2>
   <p class="dim">Start with the basics or jump to a harder set. Counts reflect your last answer to each question.</p>
   ${drillMenu()}
+  <h2>Study guides</h2>
+  <p class="dim" style="margin-bottom:10px">A short read, drills for the order of the steps, then questions from easy to hard.</p>
+  ${GUIDES.map(g => { const t = stats(g.qs.map(id => BY[id])); return `<button class="dom" data-a="guide" data-v="${g.id}"><span>${g.t}</span><i class="bar"><i style="width:${pct(t.right, t.total)}%"></i></i><small>${t.right} of ${t.total} known</small></button>`; }).join('')}
   <h2>Practice one domain</h2>
   ${DOMAINS.map(d => { const t = stats(Q.filter(q => q.o[0] === d.n)); return `<button class="dom" data-a="domain" data-v="${d.n}"><span>${d.name}<small>${d.w}% of exam</small></span><i class="bar"><i style="width:${pct(t.right, t.total)}%"></i></i><small>${t.right} of ${t.total} known${t.seen > t.right ? `, ${t.seen - t.right} to retry` : ''}</small></button>`; }).join('')}
   <button class="btn wide" data-a="objectives">All 29 exam objectives</button>
   <h2>Hands-on labs</h2>
-  <p class="dim" style="margin-bottom:10px">The real exam includes tasks to perform. Practice them in a throwaway virtual machine. ${S.labs.length} of ${LABS.length} done.</p>
-  <button class="btn wide" data-a="labs">Open the labs</button>
+  <p class="dim" style="margin-bottom:10px">The real exam includes tasks to perform. Practice in a simulated terminal here, or in a throwaway virtual machine. ${S.labs.length} of ${LABS.length} VM labs done.</p>
+  <a class="btn wide" style="display:block;text-align:center;text-decoration:none;color:var(--accent);margin-bottom:10px" href="linux-plus-labs.html">Fix 5 broken servers in the simulator →</a>
+  <button class="btn wide" data-a="labs">Open the ${LABS.length} VM labs</button>
   <h2>Take a timed practice exam</h2>
   <p class="dim" style="margin-bottom:10px">Same mix of domains as the real exam. Answers are shown at the end. A good target before you book: 85% known in every domain, and 90% on three exams in a row.</p>
   <div class="row"><button class="btn" data-a="exam" data-v="30">30 questions<br>30 minutes</button><button class="btn" data-a="exam" data-v="90">90 questions<br>90 minutes</button></div>
@@ -2949,6 +3257,34 @@ function objectives() {
   ${DOMAINS.map(d => `<h2>${d.n}.0 ${d.name}, ${d.w}%</h2>${Object.keys(TOPICS).filter(o => o[0] === d.n).map(o => {
     const t = stats(Q.filter(q => q.o === o));
     return `<button class="dom" data-a="topic" data-v="${o}"><span>${o} ${TOPICS[o]}</span><i class="bar"><i style="width:${pct(t.right, t.total)}%"></i></i><small>${t.right} of ${t.total} known${t.seen > t.right ? `, ${t.seen - t.right} to retry` : ''}</small></button>`; }).join('')}`).join('')}`;
+}
+
+function guide() {
+  const g = GUIDES.find(g => g.id === open), t = stats(g.qs.map(id => BY[id])), lab = LABS.find(l => l.id === g.lab);
+  const table = ([head, ...rows]) => `<div class="scroll" tabindex="0"><table><tr>${head.map(c => `<th>${fmt(c)}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${fmt(c)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  return `<div class="top"><button class="quiet" data-a="home">Home</button></div>
+  <h1 style="margin:14px 0 6px">${g.t}</h1>
+  <p class="dim">Objectives ${g.o}. ${fmt(g.sum)}</p>
+  <div class="read">${g.read.map(b => `<h2>${b.h}</h2>${b.e ? out(b) : ''}${b.t ? table(b.t) : ''}${(b.p || []).map(p => `<p>${fmt(p)}</p>`).join('')}${b.m ? `<p class="trick"><strong>Memory trick:</strong> ${trick(b.m)}</p>` : ''}`).join('')}</div>
+  <h2>Put the steps in order</h2>
+  ${g.orders.map((d, i) => `<button class="btn wide" style="margin-bottom:8px" data-a="order" data-v="${i}">${esc(d.t)}</button>`).join('')}
+  <h2>Practice</h2>
+  <div class="hero" style="margin-top:0"><button class="btn main" data-a="study">${t.seen < t.total ? `Next ${Math.min(10, t.total - t.seen)} questions, easiest first` : 'Practice 10 questions again'}</button>
+  <a class="btn" style="text-align:center;text-decoration:none;color:var(--accent)" href="linux-plus-flashcards.html#${g.id}">Flashcards for this guide →</a>
+  ${lab ? `<button class="btn" data-a="openlab" data-v="${g.lab}">Lab: ${lab.t}</button>` : ''}</div>
+  <p class="dim">${t.right} of ${t.total} known${t.seen > t.right ? `, ${t.seen - t.right} to retry` : ''}.</p>`;
+}
+
+// Drill: tap the steps in the right order. drill.at counts the steps that are done.
+function order() {
+  const g = GUIDES.find(g => g.id === open), d = g.orders[drill.i], all = drill.at === d.s.length;
+  return `<div class="top"><button class="quiet" data-a="guide" data-v="${g.id}">${g.t}</button></div>
+  <h1 class="q" style="margin-top:14px">${esc(d.t)}</h1>
+  <p class="dim" style="margin-bottom:10px">${all ? '' : drill.at ? 'What comes next?' : 'Which step comes first?'}</p>
+  ${drill.at ? `<ol class="steps">${d.s.slice(0, drill.at).map(([t, w]) => `<li>${fmt(t)}<small>${fmt(w)}</small></li>`).join('')}</ol>` : ''}
+  ${drill.mix.filter(k => k >= drill.at).map(k => `<button class="c ${drill.bad === k ? 'no' : ''}" data-a="step" data-v="${k}"><span>${fmt(d.s[k][0])}</span></button>`).join('')}
+  <div aria-live="polite">${drill.bad !== null ? `<p class="bad" style="margin-top:14px">Not yet, something has to happen before that.</p>` : ''}${all ? `<div class="why"><p class="${drill.miss ? 'bad' : 'good'}">${drill.miss ? `Done, with ${drill.miss} wrong ${drill.miss > 1 ? 'taps' : 'tap'}` : 'All in the right order'}</p>${d.m ? `<p class="trick"><strong>Memory trick:</strong> ${trick(d.m)}</p>` : ''}</div>` : ''}</div>
+  ${all ? `<div class="foot"><button class="btn" data-a="order" data-v="${drill.i}">Again</button>${drill.i + 1 < g.orders.length ? `<button class="btn main" data-a="order" data-v="${drill.i + 1}">Next drill</button>` : `<button class="btn main" data-a="guide" data-v="${g.id}">Back to the guide</button>`}</div>` : ''}`;
 }
 
 function labs() {
@@ -2981,8 +3317,9 @@ function out(q, mark) {
     return `<span>${h + esc(l.slice(i)) || ' '}</span>`;
   }).join('\n')}</pre>`;
 }
+const trick = t => fmt(t).replace(/\*\*(.+?)\*\*/g, '<strong class="key">$1</strong>');
 const clue = q => q.k ? `<p><strong>The clue:</strong> ${q.k.map(k => `<mark>${esc(k.trim())}</mark>`).join(' and ')}</p>` : '';
-const why = q => `${clue(q)}<p>${fmt(q.x)}</p>${q.s ? `<p><strong>If you know Solaris:</strong> ${fmt(q.s)}</p>` : ''}`;
+const why = q => `${clue(q)}<p>${fmt(q.x)}</p>${q.m ? `<p class="trick"><strong>Memory trick:</strong> ${trick(q.m)}</p>` : ''}${q.s ? `<p><strong>If you know Solaris:</strong> ${fmt(q.s)}</p>` : ''}`;
 
 function quiz() {
   const s = S.sess, q = BY[s.ids[s.i]], a = s.ans[s.i], n = s.ids.length, last = s.i === n - 1, reveal = !s.end && a !== null, ok = isRight(q, a), two = need(q) > 1, draft = reveal ? a : s.end ? a : s.sel || null;
@@ -3024,7 +3361,7 @@ function results() {
 }
 
 function draw() {
-  app.innerHTML = { home, quiz, review, results, objectives, labs }[view]();
+  app.innerHTML = { home, quiz, review, results, objectives, labs, guide, order }[view]();
   tick();
 }
 
@@ -3056,6 +3393,17 @@ const act = {
   situation: () => start(pick(Q.filter(situation), 10, 2)),
   objectives: () => show('objectives'),
   labs: () => show('labs'),
+  guide(v) { open = v; show('guide'); },
+  openlab(v) { show('labs'); const d = document.getElementById(v); d.open = true; d.scrollIntoView(); },
+  study() {                                                 // new ones first, in the guide's order
+    const l = GUIDES.find(g => g.id === open).qs.map(id => BY[id]), fresh = l.filter(q => !seen(q));
+    start(fresh.length ? fresh.slice(0, 10) : [...l].sort((a, b) => missed(b) - missed(a) || last(a) - last(b)).slice(0, 10));
+  },
+  order(v) { drill = { i: +v, at: 0, miss: 0, bad: null, mix: [] }; const s = GUIDES.find(g => g.id === open).orders[v].s.map((_, i) => i); do drill.mix = shuffle([...s]); while (drill.mix.every((k, i) => k === i)); show('order'); },
+  step(v) {
+    if (+v === drill.at) { drill.at++; drill.bad = null; } else { drill.miss++; drill.bad = +v; }
+    draw(); (app.querySelector(`.c[data-v="${drill.bad}"]`) || app.querySelector('.c') || app.querySelector('.foot .main')).focus({ preventScroll: true });
+  },
   lab(v) { S.labs = S.labs.includes(v) ? S.labs.filter(x => x !== v) : [...S.labs, v]; save(); draw(); document.getElementById(v).open = true; },
   missed: () => start(shuffle(Q.filter(missed)).slice(0, 10)),
   topic: v => start(pick(Q.filter(q => q.o === v), 10)),
