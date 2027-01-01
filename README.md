@@ -77,34 +77,34 @@ Numbers follow CompTIA's published XK0-006 outline. Topic names are shortened.
 | Objective | Topic | Questions |
 |---|---|---|
 | 1.1 | Linux basics and boot | 15 |
-| 1.2 | Devices and kernel modules | 17 |
-| 1.3 | Storage | 30 |
+| 1.2 | Devices and kernel modules | 18 |
+| 1.3 | Storage | 31 |
 | 1.4 | Network configuration | 17 |
-| 1.5 | Shell operations | 21 |
-| 1.6 | Backup and restore | 15 |
+| 1.5 | Shell operations | 23 |
+| 1.6 | Backup and restore | 17 |
 | 1.7 | Virtualization | 16 |
-| 2.1 | Files and directories | 17 |
-| 2.2 | Local accounts | 18 |
+| 2.1 | Files and directories | 21 |
+| 2.2 | Local accounts | 19 |
 | 2.3 | Processes and jobs | 20 |
-| 2.4 | Software | 19 |
+| 2.4 | Software | 20 |
 | 2.5 | systemd | 18 |
-| 2.6 | Containers | 18 |
-| 3.1 | Authentication and logging | 20 |
+| 2.6 | Containers | 20 |
+| 3.1 | Authentication and logging | 21 |
 | 3.2 | Firewalls | 18 |
-| 3.3 | OS hardening | 31 |
+| 3.3 | OS hardening | 33 |
 | 3.4 | Account hardening | 14 |
 | 3.5 | Cryptography | 17 |
 | 3.6 | Compliance and audit | 16 |
-| 4.1 | Automation tools | 21 |
-| 4.2 | Shell scripts | 21 |
+| 4.1 | Automation tools | 22 |
+| 4.2 | Shell scripts | 23 |
 | 4.3 | Python basics | 14 |
 | 4.4 | Git | 16 |
-| 4.5 | Responsible AI use | 10 |
+| 4.5 | Responsible AI use | 11 |
 | 5.1 | Monitoring | 15 |
-| 5.2 | Hardware, storage and OS problems | 25 |
-| 5.3 | Network problems | 21 |
+| 5.2 | Hardware, storage and OS problems | 26 |
+| 5.3 | Network problems | 22 |
 | 5.4 | Security problems | 18 |
-| 5.5 | Performance problems | 24 |
+| 5.5 | Performance problems | 25 |
 
 ### Thanks
 
