@@ -2143,6 +2143,7 @@ function home() {
   return `<h1>Linux+ practice</h1>
   <p class="dim" style="margin-top:6px">For exam XK0-006. ${all.seen ? `You've tried ${all.seen} of ${all.total} questions and know ${all.right}. ${all.seen < all.total ? `The ${all.total - all.seen} new ones come first.` : `The ones you saw longest ago come first.`}` : `${all.total} questions, each with an explanation.`}</p>
   <div class="hero">
+    <a class="btn" style="text-align:center;text-decoration:none;color:var(--accent)" href="linux-plus-flashcards.html">Study flashcards →</a>
     ${s ? `<button class="btn main" data-a="resume">Continue ${s.end ? 'practice exam' : 'your set'} (${s.ans.filter(a => a !== null).length} of ${s.ids.length} done)</button>` : ''}
     <button class="btn ${s ? '' : 'main'}" data-a="smart">Practice 10 questions</button>
     <button class="btn" data-a="scenario">10 exam-style scenarios</button>

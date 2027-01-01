@@ -1,11 +1,12 @@
 # Linux Quiz
 
-Browser-based learning tools for ITSC 1301 and ITSC 2325 students. Three files, no installation required.
+Browser-based learning tools for ITSC 1301 and ITSC 2325 students. Four HTML files, no installation required.
 
 | File | What it is |
 |---|---|
 | `linux-quiz.html` | Multiple-choice quiz — 248 questions across 7 categories |
 | `linux-plus.html` | CompTIA Linux+ (XK0-006) practice: 566 questions with explanations and 12 hands-on labs, made for phones |
+| `linux-plus-flashcards.html` | Offline Linux+ recall practice covering all 29 objectives, with spaced reviews and saved cards |
 | `terminal-invaders.html` | Arcade game — type Linux commands to destroy invaders |
 
 ## Getting started
@@ -47,6 +48,14 @@ Answer 10 questions per set, then review your results and start the next set. Us
 - Phone layout on narrow screens
 
 ---
+
+## Linux+ flashcards
+
+Open `linux-plus-flashcards.html` or choose **Study flashcards** on the Linux+ quiz home screen. Keep both pages in the same folder for two-way navigation. Each page also works by itself.
+
+Choose a domain or objective, recall the answer, then press Space to reveal it. Rate yourself with 1–4 for Again, Hard, Good or Easy. Press S to save a card. The first reviews are scheduled after 10 minutes, 1 day, 3 days or 7 days respectively. Reviews are saved in this browser separately from quiz results. Moving the file or switching browsers may make saved progress unavailable.
+
+The cards use single-answer prompts and explanations from the quiz. After editing the question bank, run `node build-flashcards.cjs` to refresh the embedded deck. Existing question IDs preserve review schedules. Node is only needed for rebuilding.
 
 ## Linux+ practice
 
