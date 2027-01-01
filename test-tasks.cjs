@@ -153,6 +153,8 @@ any('type-81', 'firewall-cmd --add-service http --permanent'); any('type-107', "
 any('type-122', 'du -h -x --max-depth 1 /var', 'du -hxd1 /var'); any('type-90', 'faillock --reset --user=ana'); any('type-100', 'ansible-playbook site.yml --check', 'ansible-playbook -C site.yml')
 any('type-102', 'chmod +x ./deploy.sh'); any('type-64', 'nohup ./backup.sh&'); none('type-64', 'nohup ./backup.sh')
 any('type-59', 'passwd --lock ben', 'usermod --lock ben'); none('type-59', 'chage -e 0 ben', 'chage -E 1 ben', 'usermod -l ben', 'passwd -e ben')
+any('type-112', 'iptables -A INPUT -j ACCEPT -m conntrack --ctstate ESTABLISHED,RELATED', 'sudo iptables --append INPUT -m conntrack --ctstate RELATED,ESTABLISHED --jump ACCEPT'); none('type-112', 'iptables -A OUTPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT', 'iptables -A INPUT --ctstate ESTABLISHED,RELATED -j ACCEPT', 'iptables -A INPUT -m conntrack --ctstate NEW -j ACCEPT')
+any('type-113', 'iptables -A INPUT --protocol tcp --dport 22 -j ACCEPT', 'iptables -A INPUT -p tcp --dport=22 -j ACCEPT'); none('type-113', 'iptables -A FORWARD -p tcp --dport 22 -j ACCEPT', 'iptables -A INPUT -p tcp --dport 22 -j DROP', 'iptables -A INPUT --dport 22 -j ACCEPT')
 any('type-110', 'usermod --expiredate 1 ben', 'usermod -e 1 -L ben'); none('type-110', 'chage -e 1 ben', 'passwd -l ben', 'usermod -L ben', 'chage -E -1 ben')
 any('type-111', 'passwd --expire ben', 'chage --lastday 0 ben'); none('type-111', 'chage -E 0 ben', 'usermod -e 1 ben')
 assert.match(nudge(TYPE.find(q => q.id === 'type-110'), 'chage -e 1 ben', 1), /upper and lower case/)
