@@ -5,7 +5,7 @@ Browser-based learning tools for ITSC 1301 and ITSC 2325 students. Three files, 
 | File | What it is |
 |---|---|
 | `linux-quiz.html` | Multiple-choice quiz — 248 questions across 7 categories |
-| `linux-plus.html` | CompTIA Linux+ (XK0-006) practice: 566 questions with explanations and 12 hands-on labs, made for phones |
+| `linux-plus.html` | CompTIA Linux+ (XK0-006) practice: 576 questions with explanations and 12 hands-on labs, made for phones |
 | `terminal-invaders.html` | Arcade game — type Linux commands to destroy invaders |
 
 ## Getting started
@@ -101,6 +101,7 @@ Numbers follow CompTIA's published XK0-006 outline. Topic names are shortened.
 
 These resources helped identify topics for practice. The questions are written from scratch, and no text was copied.
 
+- The [Linux+ XK0-006 study deck](https://quizlet.com/1106694061/linux-xk0-006-flash-cards/) suggested topics for ten original scenarios. Check the [Linux filesystem hierarchy](https://man7.org/linux/man-pages/man7/hier.7.html) for the distinction between / and /root, and [sysctl.d](https://man7.org/linux/man-pages/man5/sysctl.d.5.html) for boot-time settings.
 - Roderick W. Smith’s *CompTIA Linux+ Complete Study Guide* (LX0-101/LX0-102), chapter 4, inspired six exercises on file operations and permissions. The older edition is used only for Linux fundamentals.
 - [DailyDebian’s XK0-006 practice page](https://dailydebian.com/blogs/practice-questions/comptia-linux-plus-xk0-006-practice-questions) inspired six exercises on modules, containers, Bash, logging and AI review.
 - [Linux Guide, 14th edition, by Daniele Raffo](https://dr0.ch/linux-guide.pdf) inspired 12 original scenarios covering storage, shell tools, administration, security and troubleshooting.
