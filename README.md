@@ -5,7 +5,7 @@ Browser-based learning tools for ITSC 1301 and ITSC 2325 students. Five HTML fil
 | File | What it is |
 |---|---|
 | `linux-quiz.html` | Multiple-choice quiz — 248 questions across 7 categories |
-| `linux-plus.html` | CompTIA Linux+ (XK0-006) practice: 829 questions with explanations, study guides and 13 hands-on labs, made for phones |
+| `linux-plus.html` | CompTIA Linux+ (XK0-006) practice: 1002 questions with explanations, study guides and 13 hands-on labs, made for phones |
 | `linux-plus-flashcards.html` | Offline Linux+ recall practice covering all 29 objectives, with spaced reviews and saved cards |
 | `linux-plus-labs.html` | Five interactive troubleshooting incidents with a simulated terminal and automatic checks |
 | `terminal-invaders.html` | Arcade game — type Linux commands to destroy invaders |
@@ -54,6 +54,12 @@ Answer 10 questions per set, then review your results and start the next set. Us
 
 Choose **Focused drills** on the Linux+ home page for Bash redirection (24 questions), `find` (18) and `/proc` (18). Each topic has Basics, Intermediate and Challenge sets. Predict the result before choosing an answer. At the end, retry missed questions, repeat the level or advance. The same topics are available in the flashcard filter.
 
+## Firewall drills
+
+Objective 3.2 has 54 dedicated practice questions across UFW (12), iptables (12), firewalld (10), nftables (10) and NAT and Netfilter (10). Use the three levels on the quiz home page or the topic filters in flashcards.
+
+The Ubuntu and Fedora exercises in [Unixerius Lesson 14](https://github.com/unixerius/XK0-006/tree/main/Lesson%20014%20-%20PAM%20Firewalls%20Security%20best%20practices) inspired original scenarios about service reachability, firewall profiles, SSH and NTP. Check the [Ubuntu firewall guide](https://ubuntu.com/server/docs/firewalls/), [firewall-cmd manual](https://firewalld.org/documentation/man-pages/firewall-cmd.html), [iptables manual](https://man7.org/linux/man-pages/man8/iptables.8.html) and [nftables manual](https://netfilter.org/projects/nftables/manpage.html) for command details.
+
 ## Linux+ troubleshooting simulator
 
 Open `linux-plus-labs.html` or follow the troubleshooting link under Hands-on labs in the Linux+ quiz. Restore a web service, fix directory permissions, reclaim disk space, diagnose stale name resolution and correct a backup timer.
@@ -77,7 +83,7 @@ The cards use single-answer prompts and explanations from the quiz. After editin
 - **Practice 10 questions:** shows new questions first, favors weak topics, and adds up to two you missed at least 12 hours before. Questions you know return once nothing new is left
 - **Read the output, find the cause:** real-looking command output to diagnose. After you answer, the part that gives it away is highlighted
 - **What would you do?:** workplace situations where you choose the best next step
-- **Study guides:** RAID with mdadm, LVM, boot and recovery, and packages. Each has a short read, drills that put the steps in order, questions from easy to hard, flashcards and mostly a lab
+- **Study guides:** directories and devices, mounting and NFS, the kernel with initramfs and GRUB, the `ip` command, RAID with mdadm, LVM, boot and recovery, and packages. Each has a short read, drills that put the steps in order, questions from easy to hard, flashcards and sometimes a lab
 - **Memory tricks:** in the explanations where one helps
 - **Exam-style scenarios:** longer questions, some with command output to read or two answers to choose
 - **Practice one domain or objective:** every question names its exam objective, and you can see how many you know in each
@@ -93,10 +99,10 @@ Numbers follow CompTIA's published XK0-006 outline. Topic names are shortened.
 
 | Objective | Topic | Questions |
 |---|---|---|
-| 1.1 | Linux basics and boot | 26 |
-| 1.2 | Devices and kernel modules | 22 |
-| 1.3 | Storage | 69 |
-| 1.4 | Network configuration | 21 |
+| 1.1 | Linux basics and boot | 53 |
+| 1.2 | Devices and kernel modules | 40 |
+| 1.3 | Storage | 102 |
+| 1.4 | Network configuration | 38 |
 | 1.5 | Shell operations | 51 |
 | 1.6 | Backup and restore | 21 |
 | 1.7 | Virtualization | 19 |
@@ -104,11 +110,11 @@ Numbers follow CompTIA's published XK0-006 outline. Topic names are shortened.
 | 2.2 | Local accounts | 24 |
 | 2.3 | Processes and jobs | 34 |
 | 2.4 | Software | 43 |
-| 2.5 | systemd | 29 |
+| 2.5 | systemd | 34 |
 | 2.6 | Containers | 27 |
 | 3.1 | Authentication and logging | 25 |
-| 3.2 | Firewalls | 21 |
-| 3.3 | OS hardening | 39 |
+| 3.2 | Firewalls | 76 |
+| 3.3 | OS hardening | 40 |
 | 3.4 | Account hardening | 19 |
 | 3.5 | Cryptography | 21 |
 | 3.6 | Compliance and audit | 18 |
@@ -118,10 +124,10 @@ Numbers follow CompTIA's published XK0-006 outline. Topic names are shortened.
 | 4.4 | Git | 21 |
 | 4.5 | Responsible AI use | 12 |
 | 5.1 | Monitoring | 18 |
-| 5.2 | Hardware, storage and OS problems | 49 |
-| 5.3 | Network problems | 29 |
+| 5.2 | Hardware, storage and OS problems | 60 |
+| 5.3 | Network problems | 32 |
 | 5.4 | Security problems | 26 |
-| 5.5 | Performance problems | 33 |
+| 5.5 | Performance problems | 36 |
 
 ### Thanks
 
