@@ -23,7 +23,7 @@ const recall = {
   '2.4-12': {q:'Which transport and default port does IMAP use for implicit TLS?'}
 }
 const cards = Q.filter(q => !q.n && !needsChoices.test(q.q) && !skip.includes(q.id))
-  .map(({id,o,q,e,k,c,x,m}) => ({id,o,q,e,k,a:c[0],x,m,...recall[id]}))
+  .map(({id,o,q,l,e,k,c,x,m}) => ({id,o,q,l,e,k,a:c[0],x,m,...recall[id]}))
 if (new Set(cards.map(c => c.id)).size !== cards.length ||
     cards.some(c => !TOPICS[c.o] || !c.a || !c.q || !c.x) ||
     Object.keys(TOPICS).some(o => !cards.some(c => c.o === o))) throw Error('Check card coverage')

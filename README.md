@@ -157,7 +157,7 @@ These resources helped identify topics for practice. The questions are written f
 - [CompTIA Linux+ notes by ismet55555](https://github.com/ismet55555/CompTIA_Linux_Plus_Notes) (public domain)
 - [Linux+ course files by Tess Sluijter-Stek, Unixerius](https://github.com/unixerius/XK0-006) (CC BY-NC-SA 4.0), with labs, slides and links to free quizzes
 
-To add a question, copy an entry in the `Q` list. Give it a new `id` and put the right answer first in `c`; the page shuffles the choices. For command output, use `e`, and list the exact text that gives the answer in `k` to highlight it. For "what would you do" situations, set `w:1`. For "choose two", set `n:2` and put both right answers first.
+To add a question, copy an entry in the `Q` list. Give it a new `id` and put the right answer first in `c`; the page shuffles the choices. For command output, use `e`, say what it is in `l` (such as "Output of `ss -ltn`", or nothing if it starts with a prompt), and list the exact text that gives the answer in `k` to highlight it. For "what would you do" situations, set `w:1`. For "choose two", set `n:2` and put both right answers first.
 
 The commands to type are in `TYPE`, with every accepted answer in `a`. The hands-on tasks are in `TASKS`. Each has a starting state, the commands its terminal knows, goals and a solution. After a change, run `node test-tasks.cjs`, which solves every task and also tries wrong ways.
 
