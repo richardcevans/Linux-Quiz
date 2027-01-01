@@ -5,7 +5,7 @@ Browser-based learning tools for ITSC 1301 and ITSC 2325 students. Four HTML fil
 | File | What it is |
 |---|---|
 | `linux-quiz.html` | Multiple-choice quiz — 248 questions across 7 categories |
-| `linux-plus.html` | CompTIA Linux+ (XK0-006) practice: 566 questions with explanations and 12 hands-on labs, made for phones |
+| `linux-plus.html` | CompTIA Linux+ (XK0-006) practice: 576 questions with explanations and 12 hands-on labs, made for phones |
 | `linux-plus-flashcards.html` | Offline Linux+ recall practice covering all 29 objectives, with spaced reviews and saved cards |
 | `terminal-invaders.html` | Arcade game — type Linux commands to destroy invaders |
 
@@ -76,7 +76,7 @@ Numbers follow CompTIA's published XK0-006 outline. Topic names are shortened.
 
 | Objective | Topic | Questions |
 |---|---|---|
-| 1.1 | Linux basics and boot | 15 |
+| 1.1 | Linux basics and boot | 17 |
 | 1.2 | Devices and kernel modules | 18 |
 | 1.3 | Storage | 31 |
 | 1.4 | Network configuration | 17 |
@@ -86,22 +86,22 @@ Numbers follow CompTIA's published XK0-006 outline. Topic names are shortened.
 | 2.1 | Files and directories | 21 |
 | 2.2 | Local accounts | 19 |
 | 2.3 | Processes and jobs | 20 |
-| 2.4 | Software | 20 |
-| 2.5 | systemd | 18 |
-| 2.6 | Containers | 20 |
+| 2.4 | Software | 21 |
+| 2.5 | systemd | 19 |
+| 2.6 | Containers | 21 |
 | 3.1 | Authentication and logging | 21 |
 | 3.2 | Firewalls | 18 |
 | 3.3 | OS hardening | 33 |
-| 3.4 | Account hardening | 14 |
+| 3.4 | Account hardening | 15 |
 | 3.5 | Cryptography | 17 |
 | 3.6 | Compliance and audit | 16 |
 | 4.1 | Automation tools | 22 |
-| 4.2 | Shell scripts | 23 |
+| 4.2 | Shell scripts | 24 |
 | 4.3 | Python basics | 14 |
-| 4.4 | Git | 16 |
+| 4.4 | Git | 17 |
 | 4.5 | Responsible AI use | 11 |
-| 5.1 | Monitoring | 15 |
-| 5.2 | Hardware, storage and OS problems | 26 |
+| 5.1 | Monitoring | 16 |
+| 5.2 | Hardware, storage and OS problems | 27 |
 | 5.3 | Network problems | 22 |
 | 5.4 | Security problems | 18 |
 | 5.5 | Performance problems | 25 |
@@ -110,6 +110,7 @@ Numbers follow CompTIA's published XK0-006 outline. Topic names are shortened.
 
 These resources helped identify topics for practice. The questions are written from scratch, and no text was copied.
 
+- The [Linux+ XK0-006 study deck](https://quizlet.com/1106694061/linux-xk0-006-flash-cards/) suggested topics for ten original scenarios. Check the [Linux filesystem hierarchy](https://man7.org/linux/man-pages/man7/hier.7.html) for the distinction between / and /root, and [sysctl.d](https://man7.org/linux/man-pages/man5/sysctl.d.5.html) for boot-time settings.
 - Roderick W. Smith’s *CompTIA Linux+ Complete Study Guide* (LX0-101/LX0-102), chapter 4, inspired six exercises on file operations and permissions. The older edition is used only for Linux fundamentals.
 - [DailyDebian’s XK0-006 practice page](https://dailydebian.com/blogs/practice-questions/comptia-linux-plus-xk0-006-practice-questions) inspired six exercises on modules, containers, Bash, logging and AI review.
 - [Linux Guide, 14th edition, by Daniele Raffo](https://dr0.ch/linux-guide.pdf) inspired 12 original scenarios covering storage, shell tools, administration, security and troubleshooting.
