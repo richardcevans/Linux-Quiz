@@ -5,7 +5,7 @@ Browser-based learning tools for ITSC 1301 and ITSC 2325 students. Four HTML fil
 | File | What it is |
 |---|---|
 | `linux-quiz.html` | Multiple-choice quiz — 248 questions across 7 categories |
-| `linux-plus.html` | CompTIA Linux+ (XK0-006) practice: 576 questions with explanations and 12 hands-on labs, made for phones |
+| `linux-plus.html` | CompTIA Linux+ (XK0-006) practice: 702 questions with explanations and 12 hands-on labs, made for phones |
 | `linux-plus-flashcards.html` | Offline Linux+ recall practice covering all 29 objectives, with spaced reviews and saved cards |
 | `terminal-invaders.html` | Arcade game — type Linux commands to destroy invaders |
 
@@ -62,6 +62,8 @@ The cards use single-answer prompts and explanations from the quiz. After editin
 `linux-plus.html` covers the five domains of CompTIA Linux+ XK0-006. The questions are original, not real exam questions, and this project isn't affiliated with CompTIA.
 
 - **Practice 10 questions:** shows new questions first, favors weak topics, and adds up to two you missed at least 12 hours before. Questions you know return once nothing new is left
+- **Read the output, find the cause:** real-looking command output to diagnose. After you answer, the part that gives it away is highlighted
+- **What would you do?:** workplace situations where you choose the best next step
 - **Exam-style scenarios:** longer questions, some with command output to read or two answers to choose
 - **Practice one domain or objective:** every question names its exam objective, and you can see how many you know in each
 - **Hands-on labs:** tasks for a throwaway virtual machine, with check commands and a solution. Labs marked "Untested" haven't been run on a real system yet
@@ -76,35 +78,35 @@ Numbers follow CompTIA's published XK0-006 outline. Topic names are shortened.
 
 | Objective | Topic | Questions |
 |---|---|---|
-| 1.1 | Linux basics and boot | 17 |
-| 1.2 | Devices and kernel modules | 18 |
-| 1.3 | Storage | 31 |
-| 1.4 | Network configuration | 17 |
-| 1.5 | Shell operations | 23 |
-| 1.6 | Backup and restore | 17 |
-| 1.7 | Virtualization | 16 |
-| 2.1 | Files and directories | 21 |
-| 2.2 | Local accounts | 19 |
-| 2.3 | Processes and jobs | 20 |
-| 2.4 | Software | 21 |
-| 2.5 | systemd | 19 |
-| 2.6 | Containers | 21 |
-| 3.1 | Authentication and logging | 21 |
-| 3.2 | Firewalls | 18 |
-| 3.3 | OS hardening | 33 |
-| 3.4 | Account hardening | 15 |
-| 3.5 | Cryptography | 17 |
-| 3.6 | Compliance and audit | 16 |
-| 4.1 | Automation tools | 22 |
-| 4.2 | Shell scripts | 24 |
-| 4.3 | Python basics | 14 |
-| 4.4 | Git | 17 |
-| 4.5 | Responsible AI use | 11 |
-| 5.1 | Monitoring | 16 |
-| 5.2 | Hardware, storage and OS problems | 27 |
-| 5.3 | Network problems | 22 |
-| 5.4 | Security problems | 18 |
-| 5.5 | Performance problems | 25 |
+| 1.1 | Linux basics and boot | 20 |
+| 1.2 | Devices and kernel modules | 22 |
+| 1.3 | Storage | 40 |
+| 1.4 | Network configuration | 21 |
+| 1.5 | Shell operations | 26 |
+| 1.6 | Backup and restore | 21 |
+| 1.7 | Virtualization | 19 |
+| 2.1 | Files and directories | 24 |
+| 2.2 | Local accounts | 24 |
+| 2.3 | Processes and jobs | 25 |
+| 2.4 | Software | 27 |
+| 2.5 | systemd | 25 |
+| 2.6 | Containers | 27 |
+| 3.1 | Authentication and logging | 24 |
+| 3.2 | Firewalls | 21 |
+| 3.3 | OS hardening | 39 |
+| 3.4 | Account hardening | 17 |
+| 3.5 | Cryptography | 21 |
+| 3.6 | Compliance and audit | 18 |
+| 4.1 | Automation tools | 26 |
+| 4.2 | Shell scripts | 27 |
+| 4.3 | Python basics | 17 |
+| 4.4 | Git | 21 |
+| 4.5 | Responsible AI use | 12 |
+| 5.1 | Monitoring | 18 |
+| 5.2 | Hardware, storage and OS problems | 36 |
+| 5.3 | Network problems | 29 |
+| 5.4 | Security problems | 23 |
+| 5.5 | Performance problems | 32 |
 
 ### Thanks
 
@@ -117,7 +119,7 @@ These resources helped identify topics for practice. The questions are written f
 - [CompTIA Linux+ notes by ismet55555](https://github.com/ismet55555/CompTIA_Linux_Plus_Notes) (public domain)
 - [Linux+ course files by Tess Sluijter-Stek, Unixerius](https://github.com/unixerius/XK0-006) (CC BY-NC-SA 4.0), with labs, slides and links to free quizzes
 
-To add a question, copy an entry in the `Q` list. Give it a new `id` and put the right answer first in `c`; the page shuffles the choices. For "choose two", set `n:2` and put both right answers first.
+To add a question, copy an entry in the `Q` list. Give it a new `id` and put the right answer first in `c`; the page shuffles the choices. For command output, use `e`, and list the exact text that gives the answer in `k` to highlight it. For "what would you do" situations, set `w:1`. For "choose two", set `n:2` and put both right answers first.
 
 ---
 
