@@ -9,9 +9,9 @@ const extract = (from, to) => {
   if (a < 0 || b < 0) throw Error('Missing bank boundary ' + from)
   return quiz.slice(a,b)
 }
-const { Q, TOPICS, DOMAINS } = vm.runInNewContext(
+const { Q, TOPICS, DOMAINS, GUIDES } = vm.runInNewContext(
   extract('const Q =', '// ── Hands-on labs') + extract('const DOMAINS =', 'const BY =') +
-  '({Q, TOPICS, DOMAINS})', {}, {timeout:1000})
+  '({Q, TOPICS, DOMAINS, GUIDES})', {}, {timeout:1000})
 // Skip questions that depend on seeing the choices. Keep original IDs for saved reviews.
 const needsChoices = /following|which of|\bNOT\b|which (one|option|choice|statement)|these (commands|files|tools)|which is (true|false)|which .*correctly|which .*below|which .*valid|which .*incorrect|which .*example|which .*syntax|all except|least likely/i
 // These compare choices too, but no pattern above catches them.
@@ -23,13 +23,15 @@ const recall = {
   '2.4-12': {q:'Which transport and default port does IMAP use for implicit TLS?'}
 }
 const cards = Q.filter(q => !q.n && !needsChoices.test(q.q) && !skip.includes(q.id))
-  .map(({id,o,q,e,k,c,x}) => ({id,o,q,e,k,a:c[0],x,...recall[id]}))
+  .map(({id,o,q,e,k,c,x,m}) => ({id,o,q,e,k,a:c[0],x,m,...recall[id]}))
 if (new Set(cards.map(c => c.id)).size !== cards.length ||
     cards.some(c => !TOPICS[c.o] || !c.a || !c.q || !c.x) ||
     Object.keys(TOPICS).some(o => !cards.some(c => c.o === o))) throw Error('Check card coverage')
-const data = [DOMAINS,TOPICS,cards].map(x => JSON.stringify(x).replaceAll('<','\\u003c').replaceAll('},{','},\n{'))
+const onCard = new Set(cards.map(c => c.id))
+const guides = GUIDES.map(({id,t,qs}) => ({id, t, qs:qs.filter(q => onCard.has(q))}))
+const data = [DOMAINS,TOPICS,cards,guides].map(x => JSON.stringify(x).replaceAll('<','\\u003c').replaceAll('},{','},\n{'))
 const html = fs.readFileSync(page,'utf8')
 const block = /\/\* bank \*\/[\s\S]*?\/\* end bank \*\//
 if(!block.test(html)) throw Error('Missing bank markers')
-fs.writeFileSync(page, html.replace(block, () => '/* bank */\nconst [domains,topics,cards] = [\n'+data.join(',\n')+'\n];\n/* end bank */'))
+fs.writeFileSync(page, html.replace(block, () => '/* bank */\nconst [domains,topics,cards,guides] = [\n'+data.join(',\n')+'\n];\n/* end bank */'))
 console.log(cards.length, 'cards across', Object.keys(TOPICS).length, 'objectives')
