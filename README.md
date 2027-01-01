@@ -5,7 +5,7 @@ Browser-based learning tools for ITSC 1301 and ITSC 2325 students. Five HTML fil
 | File | What it is |
 |---|---|
 | `linux-quiz.html` | Multiple-choice quiz — 248 questions across 7 categories |
-| `linux-plus.html` | CompTIA Linux+ (XK0-006) practice: 1245 questions with explanations, study guides and 13 hands-on labs, made for phones |
+| `linux-plus.html` | CompTIA Linux+ (XK0-006) practice: 1353 questions with explanations, 107 commands to type, 16 hands-on tasks, study guides and 13 virtual machine labs, made for phones |
 | `linux-plus-flashcards.html` | Offline Linux+ recall practice covering all 29 objectives, with spaced reviews and saved cards |
 | `linux-plus-labs.html` | Five interactive troubleshooting incidents with a simulated terminal and automatic checks |
 | `terminal-invaders.html` | Arcade game — type Linux commands to destroy invaders |
@@ -100,8 +100,10 @@ The cards use single-answer prompts and explanations from the quiz. After editin
 - **Memory tricks:** in the explanations where one helps
 - **Exam-style scenarios:** longer questions, some with command output to read or two answers to choose
 - **Practice one domain or objective:** every question names its exam objective, and you can see how many you know in each
+- **Type the command:** read the job and type the command from memory. Options work in any order, and common variants count as right
+- **Hands-on tasks:** change a simulated server in a terminal until every goal is met, with hints and a solution. Nothing runs on your device
 - **Hands-on labs:** tasks for a throwaway virtual machine, with check commands and a solution. Labs marked "Untested" haven't been run on a real system yet
-- **Timed practice exam:** 30 or 90 questions, one minute each, in the same domain mix as the real exam
+- **Timed practice exam:** 30 or 90 questions, one minute each, in the same domain mix as the real exam. It starts with hands-on tasks, 2 of the 30 or 4 of the 90
 - **Notes for Solaris admins:** appear where a Linux command differs from what Solaris taught you
 
 Progress is saved in your browser.
@@ -136,11 +138,11 @@ Numbers follow CompTIA's published XK0-006 outline. Topic names are shortened.
 | 4.3 | Python basics | 42 |
 | 4.4 | Git | 33 |
 | 4.5 | Responsible AI use | 24 |
-| 5.1 | Monitoring | 36 |
-| 5.2 | Hardware, storage and OS problems | 60 |
-| 5.3 | Network problems | 32 |
-| 5.4 | Security problems | 26 |
-| 5.5 | Performance problems | 36 |
+| 5.1 | Monitoring | 48 |
+| 5.2 | Hardware, storage and OS problems | 88 |
+| 5.3 | Network problems | 58 |
+| 5.4 | Security problems | 48 |
+| 5.5 | Performance problems | 56 |
 
 ### Thanks
 
@@ -156,6 +158,8 @@ These resources helped identify topics for practice. The questions are written f
 - [Linux+ course files by Tess Sluijter-Stek, Unixerius](https://github.com/unixerius/XK0-006) (CC BY-NC-SA 4.0), with labs, slides and links to free quizzes
 
 To add a question, copy an entry in the `Q` list. Give it a new `id` and put the right answer first in `c`; the page shuffles the choices. For command output, use `e`, and list the exact text that gives the answer in `k` to highlight it. For "what would you do" situations, set `w:1`. For "choose two", set `n:2` and put both right answers first.
+
+The commands to type are in `TYPE`, with every accepted answer in `a`. The hands-on tasks are in `TASKS`. Each has a starting state, the commands its terminal knows, goals and a solution. After a change, run `node test-tasks.cjs`, which solves every task and also tries wrong ways.
 
 ---
 
