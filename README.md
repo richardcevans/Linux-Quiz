@@ -5,7 +5,7 @@ Browser-based learning tools for ITSC 1301 and ITSC 2325 students. Five HTML fil
 | File | What it is |
 |---|---|
 | `linux-quiz.html` | Multiple-choice quiz — 248 questions across 7 categories |
-| `linux-plus.html` | CompTIA Linux+ (XK0-006) practice: 1373 questions with explanations, 109 commands to type, 16 hands-on tasks, study guides and 13 virtual machine labs, made for phones |
+| `linux-plus.html` | CompTIA Linux+ (XK0-006) practice: 1375 questions with explanations, 109 commands to type, 16 hands-on tasks, study guides and 13 virtual machine labs, made for phones |
 | `linux-plus-flashcards.html` | Offline Linux+ recall practice covering all 29 objectives, with spaced reviews and saved cards |
 | `linux-plus-labs.html` | Five interactive troubleshooting incidents with a simulated terminal and automatic checks |
 | `terminal-invaders.html` | Arcade game — type Linux commands to destroy invaders |
@@ -128,7 +128,7 @@ Numbers follow CompTIA's published XK0-006 outline. Topic names are shortened.
 | 2.5 | systemd | 35 |
 | 2.6 | Containers | 27 |
 | 3.1 | Authentication and logging | 50 |
-| 3.2 | Firewalls | 96 |
+| 3.2 | Firewalls | 98 |
 | 3.3 | OS hardening | 49 |
 | 3.4 | Account hardening | 29 |
 | 3.5 | Cryptography | 25 |
