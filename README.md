@@ -5,7 +5,7 @@ Browser-based learning tools for ITSC 1301 and ITSC 2325 students. Five HTML fil
 | File | What it is |
 |---|---|
 | `linux-quiz.html` | Multiple-choice quiz — 248 questions across 7 categories |
-| `linux-plus.html` | CompTIA Linux+ (XK0-006) practice: 1002 questions with explanations, study guides and 13 hands-on labs, made for phones |
+| `linux-plus.html` | CompTIA Linux+ (XK0-006) practice: 1149 questions with explanations, study guides and 13 hands-on labs, made for phones |
 | `linux-plus-flashcards.html` | Offline Linux+ recall practice covering all 29 objectives, with spaced reviews and saved cards |
 | `linux-plus-labs.html` | Five interactive troubleshooting incidents with a simulated terminal and automatic checks |
 | `terminal-invaders.html` | Arcade game — type Linux commands to destroy invaders |
@@ -100,30 +100,30 @@ Numbers follow CompTIA's published XK0-006 outline. Topic names are shortened.
 | Objective | Topic | Questions |
 |---|---|---|
 | 1.1 | Linux basics and boot | 53 |
-| 1.2 | Devices and kernel modules | 40 |
-| 1.3 | Storage | 102 |
-| 1.4 | Network configuration | 38 |
-| 1.5 | Shell operations | 51 |
+| 1.2 | Devices and kernel modules | 43 |
+| 1.3 | Storage | 115 |
+| 1.4 | Network configuration | 42 |
+| 1.5 | Shell operations | 54 |
 | 1.6 | Backup and restore | 21 |
 | 1.7 | Virtualization | 19 |
 | 2.1 | Files and directories | 42 |
-| 2.2 | Local accounts | 24 |
-| 2.3 | Processes and jobs | 34 |
+| 2.2 | Local accounts | 36 |
+| 2.3 | Processes and jobs | 38 |
 | 2.4 | Software | 43 |
 | 2.5 | systemd | 34 |
 | 2.6 | Containers | 27 |
 | 3.1 | Authentication and logging | 25 |
 | 3.2 | Firewalls | 76 |
-| 3.3 | OS hardening | 40 |
-| 3.4 | Account hardening | 19 |
-| 3.5 | Cryptography | 21 |
-| 3.6 | Compliance and audit | 18 |
-| 4.1 | Automation tools | 26 |
-| 4.2 | Shell scripts | 27 |
-| 4.3 | Python basics | 17 |
-| 4.4 | Git | 21 |
-| 4.5 | Responsible AI use | 12 |
-| 5.1 | Monitoring | 18 |
+| 3.3 | OS hardening | 49 |
+| 3.4 | Account hardening | 29 |
+| 3.5 | Cryptography | 25 |
+| 3.6 | Compliance and audit | 29 |
+| 4.1 | Automation tools | 46 |
+| 4.2 | Shell scripts | 34 |
+| 4.3 | Python basics | 30 |
+| 4.4 | Git | 33 |
+| 4.5 | Responsible AI use | 24 |
+| 5.1 | Monitoring | 28 |
 | 5.2 | Hardware, storage and OS problems | 60 |
 | 5.3 | Network problems | 32 |
 | 5.4 | Security problems | 26 |
