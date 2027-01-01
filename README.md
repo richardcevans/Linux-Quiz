@@ -5,7 +5,7 @@ Browser-based learning tools for ITSC 1301 and ITSC 2325 students. Five HTML fil
 | File | What it is |
 |---|---|
 | `linux-quiz.html` | Multiple-choice quiz — 248 questions across 7 categories |
-| `linux-plus.html` | CompTIA Linux+ (XK0-006) practice: 829 questions with explanations, study guides and 13 hands-on labs, made for phones |
+| `linux-plus.html` | CompTIA Linux+ (XK0-006) practice: 883 questions with explanations, study guides and 13 hands-on labs, made for phones |
 | `linux-plus-flashcards.html` | Offline Linux+ recall practice covering all 29 objectives, with spaced reviews and saved cards |
 | `linux-plus-labs.html` | Five interactive troubleshooting incidents with a simulated terminal and automatic checks |
 | `terminal-invaders.html` | Arcade game — type Linux commands to destroy invaders |
@@ -53,6 +53,12 @@ Answer 10 questions per set, then review your results and start the next set. Us
 ## Focused drills
 
 Choose **Focused drills** on the Linux+ home page for Bash redirection (24 questions), `find` (18) and `/proc` (18). Each topic has Basics, Intermediate and Challenge sets. Predict the result before choosing an answer. At the end, retry missed questions, repeat the level or advance. The same topics are available in the flashcard filter.
+
+## Firewall drills
+
+Objective 3.2 has 54 dedicated practice questions across UFW (12), iptables (12), firewalld (10), nftables (10) and NAT and Netfilter (10). Use the three levels on the quiz home page or the topic filters in flashcards.
+
+The Ubuntu and Fedora exercises in [Unixerius Lesson 14](https://github.com/unixerius/XK0-006/tree/main/Lesson%20014%20-%20PAM%20Firewalls%20Security%20best%20practices) inspired original scenarios about service reachability, firewall profiles, SSH and NTP. Check the [Ubuntu firewall guide](https://ubuntu.com/server/docs/firewalls/), [firewall-cmd manual](https://firewalld.org/documentation/man-pages/firewall-cmd.html), [iptables manual](https://man7.org/linux/man-pages/man8/iptables.8.html) and [nftables manual](https://netfilter.org/projects/nftables/manpage.html) for command details.
 
 ## Linux+ troubleshooting simulator
 
@@ -107,7 +113,7 @@ Numbers follow CompTIA's published XK0-006 outline. Topic names are shortened.
 | 2.5 | systemd | 29 |
 | 2.6 | Containers | 27 |
 | 3.1 | Authentication and logging | 25 |
-| 3.2 | Firewalls | 21 |
+| 3.2 | Firewalls | 75 |
 | 3.3 | OS hardening | 39 |
 | 3.4 | Account hardening | 19 |
 | 3.5 | Cryptography | 21 |
