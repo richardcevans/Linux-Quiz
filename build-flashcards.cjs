@@ -14,13 +14,15 @@ const { Q, TOPICS, DOMAINS } = vm.runInNewContext(
   '({Q, TOPICS, DOMAINS})', {}, {timeout:1000})
 // Skip questions that depend on seeing the choices. Keep original IDs for saved reviews.
 const needsChoices = /following|which of|\bNOT\b|which (one|option|choice|statement)|these (commands|files|tools)|which is (true|false)|which .*correctly|which .*below|which .*valid|which .*incorrect|which .*example|which .*syntax|all except|least likely/i
+// These compare choices too, but no pattern above catches them.
+const skip = ['443','1.7-10','4.5-10','5.1-15']
 const recall = {
   '1.6-06': {q:'How would you create an xz-compressed tar archive of `/etc` named `etc.tar.xz`?',
     x:'The `c` flag creates an archive, `J` selects xz and `f` takes the archive filename.'},
   '4.1-09': {q:'Which three OpenTofu commands initialize a new project, preview changes and then deploy them, in order?'},
   '2.4-12': {q:'Which transport and default port does IMAP use for implicit TLS?'}
 }
-const cards = Q.filter(q => !q.n && !needsChoices.test(q.q))
+const cards = Q.filter(q => !q.n && !needsChoices.test(q.q) && !skip.includes(q.id))
   .map(({id,o,q,e,c,x}) => ({id,o,q,e,a:c[0],x,...recall[id]}))
 if (new Set(cards.map(c => c.id)).size !== cards.length ||
     cards.some(c => !TOPICS[c.o] || !c.a || !c.q || !c.x) ||
