@@ -45,6 +45,10 @@
   .main { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
   .wide { width:100%; }
   .btn:disabled { opacity:.5; cursor:default; }
+  .levels { display:grid; grid-template-columns:1fr 1.25fr 1fr; gap:6px; margin:6px 0 14px; }
+  .levels .btn { font-size:14px; padding:9px 2px; border-radius:10px; }
+  .levels small { display:block; color:var(--dim); font-weight:400; }
+  @media(max-width:360px){.levels{grid-template-columns:1fr}.levels small{display:inline;margin-left:6px}}
   .row { display:flex; gap:10px; flex-wrap:wrap; }
   .row > .btn { flex:1 1 130px; }
   .hero { margin:18px 0 10px; display:grid; gap:10px; }
@@ -2032,6 +2036,247 @@ const Q = [
     e:"$ grep ' /boot ' /etc/fstab\nUUID=AB12 /boot ext4 defaults 0 2\n$ findmnt -T /boot -o TARGET,SOURCE\nTARGET SOURCE\n/      /dev/vda2",
     c:["The boot partition is not mounted","The boot partition has no free inodes","The bootloader selected an older kernel","The root account has a full home directory"],
     x:"The active mount serving `/boot` is `/`. Files written there consume root space. Inspect the underlying files before mounting the separate partition because mounting it will hide them." },
+  // Focused practice. Within each topic IDs progress from basic to challenging.
+  { id:'redirect-1', o:'1.5', q:"What is in note after these Bash commands?",
+    e:"echo old > note\necho new > note",
+    c:["new","old","old then new","new then old"],
+    x:"`>` opens the file for writing and clears its old contents. The second line replaces the first." },
+  { id:'redirect-2', o:'1.5', q:"What does cat print, in order?",
+    e:"echo red > colors\necho blue >> colors\ncat colors",
+    c:["red then blue","blue then red","blue only","red only"],
+    x:"`>>` appends to the end. One arrow replaces, two arrows add." },
+  { id:'redirect-3', o:'1.5', q:"What reaches the screen when Bash runs this?",
+    e:"echo mango > fruit\ncat < fruit",
+    c:["mango","fruit","Nothing","A syntax error"],
+    x:"`<` connects the file to standard input (0). With no filename argument, `cat` reads that input and prints it to standard output (1)." },
+  { id:'redirect-4', o:'1.5', q:"Where does the word ready go? Both output streams start on the terminal.",
+    e:"echo ready 2> errors",
+    c:["Terminal only","errors only","Both destinations","Neither destination"],
+    x:"`echo` uses standard output. `2>` redirects only standard error. Bash still creates or clears the errors file." },
+  { id:'redirect-5', o:'1.5', q:"Which word appears on the terminal? Both streams start there.",
+    e:"echo hello > /dev/null\necho warning >&2",
+    c:["warning","hello","Both words","Neither word"],
+    x:"`/dev/null` discards what it receives. The first command discards stdout. The second sends its word to stderr using `>&2`." },
+  { id:'redirect-6', o:'1.5', q:"What does this print after reading the file and sorting its lines?",
+    e:"echo pear > names\necho apple >> names\nsort < names > sorted\ncat sorted",
+    c:["apple then pear","pear then apple","pear only","Nothing"],
+    x:"`< names` supplies input and `> sorted` captures output. The final `cat` displays the sorted file." },
+  { id:'redirect-7', o:'1.5', q:"What does count contain after this Bash command?",
+    e:"echo 2 > count",
+    c:["The digit 2","An empty file","The word count","No file is created"],
+    x:"A descriptor number must touch the operator. In `echo 2 > count`, the 2 is an argument to echo. Compare `echo 2> count`, which redirects stderr." },
+  { id:'redirect-8', o:'1.5', q:"The file starts with one line. What is left in it?",
+    e:"echo keep > log\n: > log",
+    c:["Zero bytes","One blank line","The word keep","The character :"],
+    x:"The shell truncates log before running `:`. This Bash builtin succeeds without writing any output." },
+  { id:'redirect-9', o:'1.5', q:"What does Bash print after reading the file?",
+    e:"echo first > data\nread -r word < data\necho \"$word second\"",
+    c:["first second","data second","second first","word second"],
+    x:"The redirection feeds the contents of data to `read`. The variable receives the first line without its newline." },
+  { id:'redirect-10', o:'1.5', q:"A Bash function writes a warning to stderr. What ends up in issues?",
+    e:"warn() { echo late >&2; }\necho early > issues\nwarn 2>> issues",
+    c:["early then late","late only","early only","late then early"],
+    x:"`2>>` appends stderr. `2>` would replace the previous contents instead." },
+  { id:'redirect-11', o:'1.5', q:"Both streams begin on the terminal. Where do OUT and ERR go?",
+    e:"job() { echo OUT; echo ERR >&2; }\njob > result 2> issues",
+    c:["OUT to result, ERR to issues","OUT to issues, ERR to result","Both to result","Both to issues"],
+    x:"`>` is short for `1>`. Output 1 goes to result while output 2 takes a separate path to issues." },
+  { id:'redirect-12', o:'1.5', q:"What does the terminal show when this Bash function runs?",
+    e:"job() { echo OUT; echo ERR >&2; }\njob 2> /dev/null",
+    c:["OUT only","ERR only","OUT then ERR","Nothing"],
+    x:"Only descriptor 2 is discarded. Descriptor 1 still leads to the terminal." },
+  { id:'redirect-13', o:'1.5', q:"What does Bash write to both.log, in order?",
+    e:"job() { echo OUT; echo ERR >&2; }\njob &> both.log",
+    c:["OUT then ERR","ERR then OUT","OUT only","ERR only"],
+    x:"In Bash, `&>` redirects both streams to one file. It has the same effect here as `> both.log 2>&1`." },
+  { id:'redirect-14', o:'1.5', q:"What does cat print after this Bash job finishes?",
+    e:"job() { echo OUT; echo ERR >&2; }\necho old > log\njob &>> log\ncat log",
+    c:["old, OUT, ERR","OUT, ERR","old, ERR, OUT","old, OUT"],
+    x:"Bash `&>>` appends both streams. The earlier line survives. This shorthand is specific to shells that support it." },
+  { id:'redirect-15', o:'1.5', q:"How many lines does wc count? An error message may also appear on the terminal.",
+    e:"job() { echo OUT; echo ERR >&2; }\njob | wc -l",
+    c:["1","2","0","3"],
+    x:"A plain pipe carries stdout only. `wc` gets OUT and counts its newline. ERR still goes to the terminal." },
+  { id:'redirect-16', o:'1.5', q:"How many lines does wc count with this Bash pipe?",
+    e:"job() { echo OUT; echo ERR >&2; }\njob |& wc -l",
+    c:["2","1","0","3"],
+    x:"`|&` connects stderr as well as stdout to the next command. Both echo calls produce one line each." },
+  { id:'redirect-17', o:'1.5', q:"Both streams start on the terminal. Where do the two lines end up?",
+    e:"job() { echo OUT; echo ERR >&2; }\njob > run.log 2>&1",
+    c:["Both in run.log","Both on the terminal","OUT in run.log, ERR on screen","ERR in run.log, OUT on screen"],
+    x:"Read left to right. First 1 goes to run.log. Then 2 copies the current destination of 1. Both now point to the file." },
+  { id:'redirect-18', o:'1.5', q:"Both streams start on the terminal. What changes when Bash sees 2>&1 first?",
+    e:"job() { echo OUT; echo ERR >&2; }\njob 2>&1 > run.log",
+    c:["OUT in run.log, ERR on screen","ERR in run.log, OUT on screen","Both in run.log","Both on the terminal"],
+    x:"First 2 copies the terminal destination of 1. Then only 1 moves to run.log. A copied descriptor does not follow later changes." },
+  { id:'redirect-19', o:'1.5', q:"What is left in the two files after this command?",
+    e:"echo old > first\necho new > first > second",
+    c:["first empty, second contains new","first contains old, second contains new","Both files contain new","first contains new, second empty"],
+    x:"Bash opens and truncates first, then redirects stdout again to second. Only then does echo run." },
+  { id:'redirect-20', o:'1.5', q:"Which text does cat print in Bash?",
+    e:"name=lee\ncat <<'END'\nHello $name\nEND",
+    c:["Hello $name","Hello lee","Hello END","Hello followed by a blank"],
+    x:"Quoting the here-document delimiter disables expansion inside the body. With an unquoted delimiter, `$name` would expand to lee." },
+  { id:'redirect-21', o:'1.5', q:"How many bytes does wc report in Bash? Assume ASCII text.",
+    e:"wc -c <<< abc",
+    c:["4","3","1","0"],
+    x:"A Bash here-string adds a newline. The input is the three letters plus one newline byte." },
+  { id:'redirect-22', o:'1.5', q:"What reaches the terminal through cat, and what is in saved?",
+    e:"job() { echo OUT; echo ERR >&2; }\njob 2>&1 > saved | cat",
+    c:["ERR through cat, OUT in saved","OUT through cat, ERR in saved","Both through cat, saved empty","Neither through cat, both in saved"],
+    x:"Bash connects stdout to the pipe first. Then stderr copies that pipe. Finally stdout moves to saved, leaving stderr connected to cat." },
+  { id:'redirect-23', o:'1.5', q:"How many lines reach wc, and what is in saved?",
+    e:"job() { echo OUT; echo ERR >&2; }\njob > saved 2>&1 | wc -l",
+    c:["0 lines, both messages in saved","1 line, OUT in saved","1 line, ERR in saved","2 lines, saved empty"],
+    x:"The pipe is set up first. The file then takes stdout, and stderr copies that file destination. No writer remains connected to wc." },
+  { id:'redirect-24', o:'1.5', q:"In Bash, what does cat receive and what is in issues?",
+    e:"job() { echo OUT; echo ERR >&2; }\njob 2> issues |& cat",
+    c:["Both messages, issues empty","OUT only, ERR in issues","ERR only, OUT in issues","Nothing, both in issues"],
+    x:"Bash applies the implicit `2>&1` of `|&` after explicit redirections. It creates issues, then sends stderr back to the pipe before running job." },
+  { id:'find-1', o:'2.1', q:"Which regular file matches this search?",
+    e:"docs/readme.txt\ndocs/book.pdf\ndocs/archive/notes.log\n\nfind docs -type f -name \"*.txt\"",
+    c:["docs/readme.txt","docs/book.pdf","docs/archive/notes.log","All three files"],
+    x:"`docs` is the starting point. `-type f` selects regular files. The quoted pattern matches names ending in .txt at any depth." },
+  { id:'find-2', o:'2.1', q:"What type of entry does this find, including the starting path if it matches?",
+    e:"find . -type d",
+    c:["Directories","Regular files","Symbolic links","Block devices"],
+    x:"The dot means the current directory. `d` means directory, `f` means regular file and `l` means symbolic link." },
+  { id:'find-3', o:'2.1', q:"Which regular files match regardless of letter case?",
+    e:"app.log   APP.LOG   app.log.old\n\nfind . -type f -iname \"*.log\"",
+    c:["app.log and APP.LOG","app.log only","APP.LOG only","All three files"],
+    x:"`-iname` ignores case. The pattern still requires .log at the end, so app.log.old fails." },
+  { id:'find-4', o:'2.1', q:"The current directory contains two .txt files. Why quote the pattern here?",
+    e:"find . -name '*.txt'",
+    c:["Let find interpret the wildcard","Restrict matching to the current level","Make matching case insensitive","Skip files whose names start with a dot"],
+    x:"Without quotes Bash can expand the glob into several arguments before find runs. Quoting passes one pattern to find." },
+  { id:'find-5', o:'2.1', q:"What does this command select with the default GNU find link handling?",
+    e:"find links -type l",
+    c:["Symbolic links themselves","Only broken symbolic links","Only targets of symbolic links","All files with multiple hard links"],
+    x:"The letter is lowercase L. Default find examines the link itself. A valid link and a broken link can both match." },
+  { id:'find-6', o:'2.1', q:"What does find print for this directory tree?",
+    e:"work/a.txt           0 bytes\nwork/b.txt          10 bytes\nwork/empty/          empty directory\n\nfind work -type f -empty",
+    c:["work/a.txt","work/b.txt","work/empty","work/a.txt and work/empty"],
+    x:"Both empty directories and zero-byte files can match `-empty`. The additional type test excludes the directory." },
+  { id:'find-7', o:'2.1', q:"How many regular files does GNU find print?",
+    e:"work/a\nwork/sub/b\nwork/sub/deep/c\n\nfind work -maxdepth 1 -type f",
+    c:["1","2","3","0"],
+    x:"The starting path is depth zero. Its direct children are depth one. The files under sub are deeper." },
+  { id:'find-8', o:'2.1', q:"Which paths match if all three are regular files?",
+    e:"src/main.c\nsrc/test/main.c\nsrc/test/other.c\n\nfind src -path 'src/test/*.c'",
+    c:["Both files in src/test","Only src/main.c","Both files named main.c","All three files"],
+    x:"`-path` compares the search path including directories. `-name` compares only the final component." },
+  { id:'find-9', o:'2.1', q:"What is the smallest file size that passes this GNU find test?",
+    e:"find . -type f -size +1024c",
+    c:["1025 bytes","1024 bytes","1023 bytes","2048 bytes"],
+    x:"The c unit counts individual bytes. A plus prefix means strictly greater than the number." },
+  { id:'find-10', o:'2.1', q:"At noon, files A, B and C were last modified 23, 25 and 49 hours ago. Which matches GNU find with the default time origin?",
+    e:"find . -type f -mtime 1",
+    c:["B only","A only","B and C","A and B"],
+    x:"GNU find rounds age down to complete 24-hour periods. One means at least 24 but less than 48 hours." },
+  { id:'find-11', o:'2.1', q:"Files have modes 0600, 0640 and 0644. Which match this GNU find test?",
+    e:"find . -type f -perm -0640",
+    c:["0640 and 0644","0640 only","0600 and 0640","All three modes"],
+    x:"A leading minus requires every specified permission bit but permits extra bits. Without the minus the mode must match exactly." },
+  { id:'find-12', o:'2.1', q:"What does this print for ordinary files A and B if A has a newer modification time than stamp and B has exactly the same time as stamp?",
+    e:"find . -type f -newer stamp",
+    c:["A only","B only","A and B","A, B and stamp"],
+    x:"`-newer` compares modification timestamps strictly. Equal timestamps fail, including the reference file itself." },
+  { id:'find-13', o:'2.1', q:"There is one directory named cache.log and two regular files named a.log and b.txt. Why does the directory appear in this result?",
+    e:"find . -type f -name '*.txt' -o -name '*.log'",
+    c:["The type test applies only to the left branch","The type test applies only to the right branch","The .log pattern automatically follows links","The -o operator forces directory traversal"],
+    x:"Implicit AND binds more tightly than OR. The expression is (regular file AND txt) OR log. Group the two name tests so the type test applies to both." },
+  { id:'find-14', o:'2.1', q:"Which names are printed? All listed entries are regular files.",
+    e:"./a.log\n./b.txt\n./c.csv\n\nfind . -type f \\( -name '*.log' -o -name '*.txt' \\)",
+    c:["a.log and b.txt","a.log and c.csv","b.txt and c.csv","All three names"],
+    x:"Escaped parentheses reach find as grouping operators. Either name test may pass, but the entry must be a regular file." },
+  { id:'find-15', o:'2.1', q:"What is the effect of this expression on ./cache and its contents?",
+    e:"find . -path './cache' -prune -o -type f -print",
+    c:["Skip that subtree and print other regular files","Print only regular files under cache","Skip the cache name but search its children","Print every directory except cache"],
+    x:"When the path matches, `-prune` stops descent and succeeds. OR then skips the print branch for that directory." },
+  { id:'find-16', o:'2.1', q:"How does the plus terminator change this command compared with an escaped semicolon?",
+    e:"find . -type f -exec wc -c {} +",
+    c:["It batches multiple paths per invocation","It launches one parallel job per path","It sends all file contents through stdin","It skips names containing whitespace"],
+    x:"`{} +` passes batches as distinct arguments within system limits. An escaped semicolon runs once per match. Spaces inside a path remain part of that argument." },
+  { id:'find-17', o:'2.1', q:"Three regular files have modes 0600, 0620 and 0602. Which match this GNU find permission expression?",
+    e:"find . -type f -perm /0022",
+    c:["0620 and 0602","0600 only","All three modes","None of the modes"],
+    x:"The slash prefix means any specified bit may be set. Group write or other write qualifies. A minus prefix would require both." },
+  { id:'find-18', o:'2.1', q:"The work tree has three regular files. One name contains a newline. Why does this pipeline still report three?",
+    e:"find work -type f -print0 > paths.bin\ntr -cd '\\000' < paths.bin | wc -c",
+    c:["Each path contributes exactly one NUL","find replaces newlines with spaces","wc counts names by reading file metadata","tr converts each newline to a NUL"],
+    x:"`-print0` adds a NUL after each pathname. `tr -cd` retains only those bytes and `wc -c` counts them. A newline is legal in a filename, but NUL is not." },
+  { id:'proc-1', o:'1.1', q:"Where is the live, human-readable status of PID 842 normally found on Linux?",
+    e:"PID 842   process: worker",
+    c:["/proc/842/status","/proc/status/842","/var/run/842/status","/sys/842/status"],
+    x:"`/proc` is a virtual filesystem. A numeric directory identifies a visible process. Its `status` file summarizes the process in labeled fields." },
+  { id:'proc-2', o:'1.1', q:"Which system-wide file provides these memory fields?",
+    e:"MemTotal:       8192000 kB\nMemFree:         256000 kB\nMemAvailable:   3840000 kB",
+    c:["/proc/meminfo","/proc/cpuinfo","/proc/uptime","/proc/1/status"],
+    x:"`meminfo` reports system memory. The status file under a PID describes an individual process." },
+  { id:'proc-3', o:'1.1', q:"Which live Linux file can you read to inspect the CPU model and flags on this x86 host?",
+    e:"model name : Example CPU\nflags      : fpu sse sse2",
+    c:["/proc/cpuinfo","/proc/stat","/proc/modules","/proc/devices"],
+    x:"`cpuinfo` describes processors. `stat` holds counters such as CPU time. `modules` lists loaded kernel modules." },
+  { id:'proc-4', o:'2.3', q:"A monitoring program opens this path itself. Whose status does it read?",
+    e:"/proc/self/status",
+    c:["The monitoring program’s own","Its parent shell’s","The process with PID 1","The most recently started process’s"],
+    x:"`self` resolves to the process accessing the link. If you run `cat /proc/self/status`, cat is the reader." },
+  { id:'proc-5', o:'1.1', q:"Which pair gives the kernel boot arguments first and PID 88’s arguments second?",
+    e:"Linux host · PID 88 is a running user process",
+    c:["/proc/cmdline and /proc/88/cmdline","/proc/88/cmdline and /proc/cmdline","/proc/version and /proc/88/status","/proc/boot and /proc/88/args"],
+    x:"The top-level `cmdline` describes the kernel boot. The PID-specific file normally contains the process argument strings separated by NUL bytes." },
+  { id:'proc-6', o:'2.3', q:"A process has exited and its parent has reaped it. Why might this previously readable path now be missing?",
+    e:"cat: /proc/912/status: No such file or directory",
+    c:["The process entry disappeared","The log retention period expired","The process changed its working directory","The user logged out of the shell that ran cat"],
+    x:"Process directories describe live kernel state. After reaping, that process is gone. Linux may eventually reuse its PID." },
+  { id:'proc-7', o:'2.3', q:"Which number identifies the parent of worker?",
+    e:"Name: worker\nState: S (sleeping)\nPid: 782\nPPid: 421\nThreads: 6",
+    c:["421","782","6","1"],
+    x:"`PPid` identifies the parent. `Pid` is the process itself. Threads counts execution threads." },
+  { id:'proc-8', o:'2.3', q:"Which path does this show for a running process?",
+    e:"readlink /proc/741/cwd\n/srv/jobs",
+    c:["Current working directory","Executable file location","Account home directory","Process filesystem root"],
+    x:"`cwd` is the current working directory. Compare `exe` for the executable and `root` for the process’s view of the filesystem root." },
+  { id:'proc-9', o:'2.3', q:"Which command identifies the executable file behind a running process even if its working directory differs? Assume sufficient access.",
+    e:"PID 610 · working directory /tmp",
+    c:["readlink /proc/610/exe","readlink /proc/610/cwd","readlink /proc/610/root","cat /proc/610/comm"],
+    x:"`exe` links to the executable. `comm` exposes a short name. For an interpreted script the executable may be the interpreter." },
+  { id:'proc-10', o:'2.3', q:"Which stream goes to the file while the other output stream goes to a pipe?",
+    e:"/proc/900/fd/0 -> /dev/null\n/proc/900/fd/1 -> pipe:[4221]\n/proc/900/fd/2 -> /var/log/job.err",
+    c:["Standard error","Standard output","Standard input","Both output streams"],
+    x:"Descriptors 0, 1 and 2 are stdin, stdout and stderr. Descriptor 2 points at the file, as it would after `2> /var/log/job.err`." },
+  { id:'proc-11', o:'1.1', q:"How long has this system been up?",
+    e:"$ cat /proc/uptime\n7200.00 20340.50",
+    c:["2 hours","5 hours 39 minutes","120 seconds","7 hours 39 minutes"],
+    x:"The first number is uptime in seconds. The second sums idle time across CPUs, so it can be larger than elapsed time." },
+  { id:'proc-12', o:'5.5', q:"Which field best estimates RAM available to start applications without swapping?",
+    e:"MemFree:         128000 kB\nMemAvailable:   3100000 kB\nCached:         2800000 kB\nSwapFree:       1048576 kB",
+    c:["MemAvailable","MemFree","Cached","SwapFree"],
+    x:"MemAvailable estimates usable memory including reclaimable memory. MemFree counts completely unused RAM. Cached alone does not tell you how much can be reclaimed." },
+  { id:'proc-13', o:'5.2', q:"A program has written a log for days. What does the suffix explain about the difference between df and du?",
+    e:"$ readlink /proc/654/fd/4\n/var/log/worker.log (deleted)",
+    c:["An open descriptor still holds unlinked data","Log rotation has already reclaimed the blocks","The process has no permission to read the log","The file was moved into a hidden trash folder"],
+    x:"Unlinking removes the directory entry. The data can remain allocated until the last reference closes. Identify the owner before arranging a safe log reopen." },
+  { id:'proc-14', o:'2.3', q:"How do you display one argument per line for a normal process whose arguments contain spaces but no newlines?",
+    e:"Input: /proc/732/cmdline",
+    c:["tr '\\0' '\\n' < /proc/732/cmdline","tr ' ' '\\n' < /proc/732/cmdline","tr '\\n' ' ' < /proc/732/cmdline","tr -d '\\0' < /proc/732/cmdline"],
+    x:"Linux separates argument strings with NUL bytes. Translating NUL to newline preserves spaces inside arguments. Removing NUL would join adjacent arguments." },
+  { id:'proc-15', o:'2.5', q:"Which sysctl key corresponds to this live kernel setting?",
+    e:"/proc/sys/net/ipv4/ip_forward",
+    c:["net.ipv4.ip_forward","sys.net.ipv4.ip_forward","net.ipv4.forwarding","proc.sys.net.ipv4.ip_forward"],
+    x:"Remove the `/proc/sys/` prefix and replace the remaining path separators with dots for this key. Reading the live value does not establish its boot-time configuration." },
+  { id:'proc-16', o:'2.3', q:"Which count is the current soft ceiling for new descriptors on this process?",
+    e:"$ grep \"Max open files\" /proc/820/limits\nMax open files     1024      4096      files",
+    c:["1024","4096","820","5120"],
+    x:"The columns list the soft limit first, then the hard limit. A process may normally raise its own soft limit up to its hard limit." },
+  { id:'proc-17', o:'2.3', q:"Which conclusion is supported by this process snapshot?",
+    e:"$ grep -E \"^(State|PPid)\" /proc/400/status\nState: Z (zombie)\nPPid:  387",
+    c:["PID 387 has yet to reap PID 400","PID 400 is waiting for disk I/O","PID 400 is actively consuming CPU","PID 387 has already reaped PID 400"],
+    x:"Z identifies an exited process awaiting collection of its status. The parent is 387. A process blocked in uninterruptible sleep normally shows D." },
+  { id:'proc-18', o:'1.5', q:"Which redirection sequence best fits this snapshot? Both streams began on the same terminal. Assume no other descriptor changes.",
+    e:"/proc/504/fd/1 -> /tmp/run.log\n/proc/504/fd/2 -> /dev/pts/3",
+    c:["job 2>&1 > /tmp/run.log","job > /tmp/run.log 2>&1","job &> /tmp/run.log","job 2> /tmp/run.log"],
+    x:"First stderr copies stdout’s terminal destination. Then stdout alone moves to the file. The descriptor links let you reconstruct the order." },
 ];
 
 // ── Hands-on labs ─────────────────────────────────────────────────────────────
@@ -2107,6 +2352,22 @@ const TOPICS = {
   '5.1':'Monitoring', '5.2':'Hardware, storage and OS problems', '5.3':'Network problems', '5.4':'Security problems', '5.5':'Performance problems',
 };
 const BY = Object.fromEntries(Q.map(q => [q.id, q]));
+const DRILLS = {redirect:'Bash redirection', find:'find', proc:'/proc'};
+const LEVELS = ['Basics','Intermediate','Challenge'];
+const drills = Object.entries(DRILLS).flatMap(([key,name]) => {
+  const list = Q.filter(q => q.id.startsWith(key+'-'));
+  const n = list.length / LEVELS.length;
+  return LEVELS.map((level,i) => ({key,name,level,qs:list.slice(i*n,(i+1)*n)}));
+});
+function drillMenu(){
+  return Object.entries(DRILLS).map(([key,name]) =>
+    '<strong>'+name+'</strong><div class="levels">'+drills.map((d,i)=>{
+      if(d.key!==key) return '';
+      const t=stats(d.qs);
+      return '<button class="btn" data-a="drill" data-v="'+i+'">'+d.level+'<small>'+
+        (t.seen?t.right+'/'+t.total+' correct':t.total+' questions')+'</small></button>';
+    }).join('')+'</div>').join('');
+}
 const ABCD = 'ABCDE';
 const app = document.getElementById('app');
 
@@ -2161,8 +2422,11 @@ function examSet(n) {
       .sort((a, b) => a.k - b.k).slice(0, o.k).map(p => p.q);
   }));
 }
-function start(qs, exam) {
+function start(qs, exam, drill) {
+  if(S.sess && (drill!==undefined || S.sess.drill!==undefined) &&
+     !confirm('Replace the unfinished set? You will lose your place and any unsubmitted exam answers.')) return;
   S.sess = { ids: qs.map(q => q.id), ord: qs.map(q => shuffle(q.c.map((_, i) => i))), ans: qs.map(() => null), flag: [], i: 0, end: exam ? Date.now() + qs.length * 60e3 : 0 };
+  if(drill!==undefined) S.sess.drill=drill;
   save(); show('quiz');
 }
 function record(q, ok) {
@@ -2188,6 +2452,9 @@ function home() {
     <button class="btn" data-a="missed" ${miss ? '' : 'disabled'}>${miss ? `Retry missed questions (${miss})` : 'No missed questions to retry'}</button>
   </div>
   ${weak.length ? `<h2>Work on these next</h2>${weak.map(t => `<button class="dom" data-a="topic" data-v="${t.o}"><span>${t.o} ${TOPICS[t.o]}</span><small>${t.seen - t.right} to retry, ${t.right} known</small></button>`).join('')}` : ''}
+  <h2>Focused drills</h2>
+  <p class="dim">Start with the basics or jump to a harder set. Counts reflect your last answer to each question.</p>
+  ${drillMenu()}
   <h2>Practice one domain</h2>
   ${DOMAINS.map(d => { const t = stats(Q.filter(q => q.o[0] === d.n)); return `<button class="dom" data-a="domain" data-v="${d.n}"><span>${d.name}<small>${d.w}% of exam</small></span><i class="bar"><i style="width:${pct(t.right, t.total)}%"></i></i><small>${t.right} of ${t.total} known${t.seen > t.right ? `, ${t.seen - t.right} to retry` : ''}</small></button>`; }).join('')}
   <button class="btn wide" data-a="objectives">All 29 exam objectives</button>
@@ -2240,7 +2507,7 @@ const why = q => `<p>${fmt(q.x)}</p>${q.s ? `<p><strong>If you know Solaris:</st
 function quiz() {
   const s = S.sess, q = BY[s.ids[s.i]], a = s.ans[s.i], n = s.ids.length, last = s.i === n - 1, reveal = !s.end && a !== null, ok = isRight(q, a), two = need(q) > 1, draft = reveal ? a : s.end ? a : s.sel || null;
   return `<div class="top"><button class="quiet" data-a="home">Home</button><i class="bar"><i style="width:${pct(s.i + 1, n)}%"></i></i><b>${s.i + 1} / ${n}</b>${s.end ? '<b id="clock"></b>' : ''}</div>
-  <p class="dim" style="margin-top:14px">Objective ${q.o}: ${TOPICS[q.o]}</p>
+  <p class="dim" style="margin-top:14px">${drills[s.drill] ? drills[s.drill].name+' · '+drills[s.drill].level+' · ' : ''}Objective ${q.o}: ${TOPICS[q.o]}</p>
   <h1 class="q" style="letter-spacing:0">${fmt(q.q)}</h1>
   ${q.e ? `<pre tabindex="0">${esc(q.e)}</pre>` : ''}
   ${choices(q, s.ord[s.i], draft, reveal)}
@@ -2265,10 +2532,15 @@ function results() {
   const s = done, n = s.ids.length, qs = s.ids.map((id, i) => ({ q: BY[id], a: s.ans[i] })), right = qs.filter(r => isRight(r.q, r.a)).length, wrong = qs.filter(r => !isRight(r.q, r.a));
   const item = r => `<details><summary>${fmt(r.q.q)}</summary><div>${r.q.e ? `<pre tabindex="0">${esc(r.q.e)}</pre>` : ''}<p><span class="good">Answer:</span> ${names(r.q, r.q.c.slice(0, need(r.q)).map((_, i) => i))}</p><p><span class="bad">${r.a === null ? 'Not answered' : 'You picked:'}</span> ${r.a === null ? '' : names(r.q, [].concat(r.a))}</p>${why(r.q)}<p class="dim">Objective ${r.q.o}: ${TOPICS[r.q.o]}</p></div></details>`;
   return `<p class="big">${right} of ${n}</p>
-  <p>${s.end ? `That's ${pct(right, n)}%. CompTIA passes at 720 on a 100 to 900 scale, which doesn't convert to a percentage. Aim for 90% on three exams in a row before you book.` : wrong.length ? 'Missed questions come back tomorrow, up to two in a set.' : 'A clean set. Nice work.'}</p>
+  <p>${s.end ? `That's ${pct(right, n)}%. CompTIA passes at 720 on a 100 to 900 scale, which doesn't convert to a percentage. Aim for 90% on three exams in a row before you book.` : wrong.length ? (drills[s.drill] ? 'Review the explanations or retry just the questions you missed.' : 'Missed questions come back tomorrow, up to two in a set.') : 'A clean set. Nice work.'}</p>
   ${s.end ? `<h2>By domain</h2>${DOMAINS.map(d => { const l = qs.filter(r => r.q.o[0] === d.n), k = l.filter(r => isRight(r.q, r.a)).length; return `<div style="margin-bottom:12px"><span style="display:flex;justify-content:space-between;gap:12px"><strong>${d.name}</strong><span>${k} of ${l.length}</span></span><i class="bar"><i style="width:${pct(k, l.length)}%"></i></i></div>`; }).join('')}` : ''}
   ${wrong.length ? `<h2>Go over these</h2>${wrong.map(item).join('')}` : ''}
-  <div class="foot"><button class="btn" data-a="home">Home</button><button class="btn main" data-a="smart">10 more</button></div>`;
+  ${drills[s.drill] ? `<h2>${drills[s.drill].name} · ${drills[s.drill].level}</h2>
+    ${wrong.length?'<button class="btn wide" data-a="retryDrill">Retry missed in this set ('+wrong.length+')</button>':''}
+    <div class="foot"><button class="btn" data-a="home">Home</button>
+    <button class="btn" data-a="drill" data-v="${s.drill}">Repeat level</button>
+    ${drills[s.drill+1]?.key===drills[s.drill].key?'<button class="btn main" data-a="drill" data-v="'+(s.drill+1)+'">Next level</button>':''}</div>`
+    : '<div class="foot"><button class="btn" data-a="home">Home</button><button class="btn main" data-a="smart">10 more</button></div>'}`;
 }
 
 function draw() {
@@ -2297,6 +2569,8 @@ const act = {
   home: () => show('home'),
   resume: () => show('quiz'),
   smart: () => start(pick(Q, 10, 2)),
+  drill: v => start(drills[+v].qs, false, +v),
+  retryDrill: () => start(done.ids.map(id=>BY[id]).filter((q,i)=>!isRight(q,done.ans[i])),false,done.drill),
   scenario: () => start(pick(Q.filter(scenario), 10, 2)),
   objectives: () => show('objectives'),
   labs: () => show('labs'),

@@ -5,7 +5,7 @@ Browser-based learning tools for ITSC 1301 and ITSC 2325 students. Four HTML fil
 | File | What it is |
 |---|---|
 | `linux-quiz.html` | Multiple-choice quiz — 248 questions across 7 categories |
-| `linux-plus.html` | CompTIA Linux+ (XK0-006) practice: 576 questions with explanations and 12 hands-on labs, made for phones |
+| `linux-plus.html` | CompTIA Linux+ (XK0-006) practice: 636 questions with explanations and 12 hands-on labs, made for phones |
 | `linux-plus-flashcards.html` | Offline Linux+ recall practice covering all 29 objectives, with spaced reviews and saved cards |
 | `terminal-invaders.html` | Arcade game — type Linux commands to destroy invaders |
 
@@ -48,6 +48,10 @@ Answer 10 questions per set, then review your results and start the next set. Us
 - Phone layout on narrow screens
 
 ---
+
+## Focused drills
+
+Choose **Focused drills** on the Linux+ home page for Bash redirection (24 questions), `find` (18) and `/proc` (18). Each topic has Basics, Intermediate and Challenge sets. Predict the result before choosing an answer. At the end, retry missed questions, repeat the level or advance. The same topics are available in the flashcard filter.
 
 ## Linux+ flashcards
 
